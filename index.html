@@ -2966,6 +2966,9 @@
 
             const perm = Notification.permission;
             if (perm === 'granted') {
+if (typeof window.subscribeDeviceToPush === "function") {
+  window.subscribeDeviceToPush();
+}
                 btn.className = "apple-btn px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5";
                 label.textContent = "Phone Alerts Active";
                 statusText.textContent = "Enabled! New jobs and updates will alert your phone with sound & vibration even when AFK.";
