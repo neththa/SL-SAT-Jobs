@@ -7507,6 +7507,19 @@ if (typeof window.subscribeDeviceToPush === "function") {
     return outputArray;
   }
 
+  function getSupabaseClient() {
+    const candidates = [
+      typeof sb !== "undefined" ? sb : null,
+      typeof supabaseClient !== "undefined" ? supabaseClient : null,
+      typeof db !== "undefined" ? db : null,
+      window.sb || null,
+      window.supabaseClient || null,
+      typeof supabase !== "undefined" && typeof supabase.from === "function" ? supabase : null,
+      window.supabase && typeof window.supabase.from === "function" ? window.supabase : null
+    ];
+    return candidates.find((c) => c && typeof c.from === "function") || null;
+  }
+
   async function subscribeDeviceToPush(userMeta = {}) {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       console.warn("Push messaging is not supported on this browser.");
@@ -7529,9 +7542,11 @@ if (typeof window.subscribeDeviceToPush === "function") {
       });
     }
 
+    const client = getSupabaseClient();
     const subJson = subscription.toJSON();
-    if (typeof supabase !== "undefined" && subJson.endpoint && subJson.keys) {
-      const { error } = await supabase
+
+    if (client && subJson.endpoint && subJson.keys) {
+      const { error } = await client
         .from("push_subscriptions")
         .upsert(
           {
@@ -7550,6 +7565,8 @@ if (typeof window.subscribeDeviceToPush === "function") {
       } else {
         console.log("Push subscription saved to Supabase!");
       }
+    } else {
+      console.warn("Supabase client with .from() not found on page.");
     }
 
     return subscription;
