@@ -507,7 +507,7 @@
                 </div>
             </div>
 
-            <!-- Desktop Top Navigation Tabs (Hidden until signed in) -->
+            <!-- Desktop Top Navigation Tabs (Hidden until signed in & approved) -->
             <nav id="desktop-top-nav" class="hidden items-center">
                 <div class="segmented-bg flex items-center gap-0.5">
                     <button type="button" onclick="switchView('tech')" id="tab-tech" class="segmented-btn active px-4 py-1.5 text-sm font-semibold">
@@ -1241,6 +1241,57 @@
             </div>
         </section>
 
+        <!-- ==================== VIEW 3.8: PENDING APPROVAL GATE (LOCKED UNTIL ADMIN APPROVES) ==================== -->
+        <section id="view-pending-approval" class="hidden max-w-lg mx-auto pt-4 sm:pt-8 animate-apple-in">
+            <div class="apple-auth-shell p-6 sm:p-8 text-center space-y-5 border-t-4 border-amber-500">
+                <div class="w-16 h-16 rounded-3xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto shadow-sm">
+                    <i data-lucide="clock-alert" class="w-8 h-8"></i>
+                </div>
+
+                <div class="space-y-1.5">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+                        Account Pending Approval
+                    </span>
+                    <h2 id="pending-gate-title" class="text-2xl font-extrabold tracking-tight text-slate-900">
+                        Waiting for Admin Approval
+                    </h2>
+                    <p id="pending-gate-subtitle" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Your technician account is currently under review. You cannot view or claim jobs until the admin approves your account.
+                    </p>
+                </div>
+
+                <div class="apple-auth-group text-left text-xs space-y-2">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-400 font-semibold">Applicant Name</span>
+                        <span id="pending-gate-name" class="text-slate-900 font-bold text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-400 font-semibold">Username</span>
+                        <span id="pending-gate-username" class="text-slate-900 font-bold text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-400 font-semibold">Service Area</span>
+                        <span id="pending-gate-area" class="text-slate-900 font-bold text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-400 font-semibold">Approval Status</span>
+                        <span id="pending-gate-status" class="text-amber-700 font-extrabold text-right">PENDING</span>
+                    </div>
+                </div>
+
+                <div id="pending-gate-feedback" class="hidden text-xs font-semibold p-3 rounded-2xl bg-blue-50 text-[#007AFF]"></div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+                    <button type="button" onclick="checkApprovalStatusNow()" class="apple-btn w-full sm:w-auto px-5 py-3 bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Check Approval Status
+                    </button>
+                    <button type="button" onclick="handleSignOut()" class="apple-btn w-full sm:w-auto px-5 py-3 bg-[#F2F2F7] hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <!-- ==================== VIEW 4: LOGIN & TECHNICIAN REGISTRATION ==================== -->
         <section id="view-auth" class="max-w-xl mx-auto pt-2 sm:pt-4 animate-apple-in">
             <div class="apple-auth-shell p-6 sm:p-8 space-y-6">
@@ -1434,7 +1485,7 @@
 
     </main>
 
-    <!-- Mobile App-Style Fixed Bottom Navigation Bar with Raised Center '+' Post a Job Button (Hidden until signed in) -->
+    <!-- Mobile App-Style Fixed Bottom Navigation Bar with Raised Center '+' Post a Job Button (Hidden until signed in & approved) -->
     <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 mobile-bottom-bar">
         <div id="mobile-nav-grid" class="max-w-md mx-auto px-2 h-16 grid grid-cols-5 items-center relative">
             <!-- Tab 1: Technician Hub -->
@@ -1486,7 +1537,7 @@
         <i data-lucide="shield-check" class="w-5 h-5 md:w-6 md:h-6"></i>
     </button>
 
-    <!-- Detached Floating Blue T-Map Shortcut Button (For Signed-In Users; Stacked Above Admin Button for Admin) -->
+    <!-- Detached Floating Blue T-Map Shortcut Button (For Approved Signed-In Users; Stacked Above Admin Button for Admin) -->
     <button
         type="button"
         onclick="openTMapShortcut()"
@@ -2537,7 +2588,7 @@
 
         function savePersistedSession(userObj) {
             try {
-                if (!userObj || !userObj.email) return;
+                if (!userObj || (!userObj.email && !userObj.username)) return;
                 localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
                     savedAt: Date.now(),
                     user: userObj
@@ -2552,7 +2603,7 @@
                 const raw = localStorage.getItem(SESSION_STORAGE_KEY);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (parsed && parsed.user && parsed.user.email) {
+                if (parsed && parsed.user && (parsed.user.email || parsed.user.username)) {
                     return parsed.user;
                 }
             } catch (err) {
@@ -3027,7 +3078,7 @@
         }, { once: true });
 
         /* =====================================================================
-         * 5. ROLE, AUTH & NAVIGATION CONTROLS
+         * 5. ROLE, AUTH & STRICT APPROVAL GATE CONTROLS
          * ===================================================================== */
         function isAdminUser() {
             return isAuthenticatedSession && (currentUser?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
@@ -3037,10 +3088,16 @@
             return isAdminUser();
         }
 
+        function isAccountPendingApproval() {
+            if (!isAuthenticatedSession) return false;
+            if (isAdminUser()) return false;
+            return (currentUser?.status || "").trim().toLowerCase() !== "approved";
+        }
+
         function isTechnicianApproved() {
             if (!isAuthenticatedSession) return false;
             if (hasAdminAccess()) return true;
-            return (currentUser?.status || "").toLowerCase() === "approved";
+            return (currentUser?.status || "").trim().toLowerCase() === "approved";
         }
 
         const TMAP_SHORTCUT_URL = "https://cozy-elf-7acd0b.netlify.app/";
@@ -3051,14 +3108,19 @@
                 setAuthMode('login');
                 return;
             }
+            if (isAccountPendingApproval()) {
+                switchView('pending-approval');
+                return;
+            }
             window.location.href = TMAP_SHORTCUT_URL;
         }
 
         function updateAdminVisibilityUI() {
             const isAdmin = isAdminUser();
+            const isApprovedUser = isAuthenticatedSession && !isAccountPendingApproval();
             const floatingAdminBtn = document.getElementById('floating-admin-btn');
             const floatingTmapBtn = document.getElementById('floating-tmap-btn');
-            const showTmapForSignedIn = Boolean(isAuthenticatedSession);
+            const showTmapForApproved = Boolean(isApprovedUser);
 
             if (floatingAdminBtn) {
                 floatingAdminBtn.classList.toggle('hidden', !isAdmin);
@@ -3066,8 +3128,8 @@
             }
 
             if (floatingTmapBtn) {
-                floatingTmapBtn.classList.toggle('hidden', !showTmapForSignedIn);
-                floatingTmapBtn.classList.toggle('flex', showTmapForSignedIn);
+                floatingTmapBtn.classList.toggle('hidden', !showTmapForApproved);
+                floatingTmapBtn.classList.toggle('flex', showTmapForApproved);
 
                 floatingTmapBtn.classList.remove(
                     'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]',
@@ -3092,8 +3154,80 @@
             if (!isAdmin) {
                 const adminSection = document.getElementById('view-admin');
                 if (adminSection && !adminSection.classList.contains('hidden')) {
-                    switchView(isAuthenticatedSession ? 'tech' : 'auth');
+                    switchView(isAccountPendingApproval() ? 'pending-approval' : (isAuthenticatedSession ? 'tech' : 'auth'));
                 }
+            }
+        }
+
+        function renderPendingApprovalGate() {
+            const nameEl = document.getElementById('pending-gate-name');
+            const userEl = document.getElementById('pending-gate-username');
+            const areaEl = document.getElementById('pending-gate-area');
+            const statusEl = document.getElementById('pending-gate-status');
+            const titleEl = document.getElementById('pending-gate-title');
+            const subEl = document.getElementById('pending-gate-subtitle');
+
+            const st = (currentUser?.status || "pending").toLowerCase();
+            const isRejected = st === "rejected";
+
+            if (nameEl) nameEl.textContent = currentUser?.name || "Technician";
+            if (userEl) userEl.textContent = currentUser?.username ? `@${currentUser.username}` : (currentUser?.email || "-");
+            if (areaEl) areaEl.textContent = currentUser?.area || currentUser?.district || "-";
+            if (statusEl) {
+                statusEl.textContent = isRejected ? "REJECTED" : "PENDING APPROVAL";
+                statusEl.className = isRejected
+                    ? "text-red-600 font-extrabold text-right"
+                    : "text-amber-700 font-extrabold text-right";
+            }
+            if (titleEl) {
+                titleEl.textContent = isRejected ? "Account Not Approved" : "Waiting for Admin Approval";
+            }
+            if (subEl) {
+                subEl.textContent = isRejected
+                    ? "Your registration request was not approved. Please contact the SL-SAT Admin for assistance."
+                    : "Your account is awaiting admin approval. You cannot view or claim jobs until approved.";
+            }
+        }
+
+        async function checkApprovalStatusNow() {
+            const feedback = document.getElementById('pending-gate-feedback');
+            if (feedback) {
+                feedback.classList.remove('hidden');
+                feedback.textContent = "Checking your approval status...";
+            }
+
+            await syncProfilesWithSupabase();
+
+            const latestProf = await fetchUserProfileFromSupabase({
+                id: currentUser?.id,
+                authUserId: currentUser?.authUserId,
+                email: currentUser?.email,
+                username: currentUser?.username
+            });
+
+            if (latestProf) {
+                const isOwnerAdmin = (latestProf.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+                currentUser = {
+                    ...currentUser,
+                    ...latestProf,
+                    role: isOwnerAdmin ? "admin" : (latestProf.role || "technician"),
+                    status: isOwnerAdmin ? "approved" : (latestProf.status || "pending")
+                };
+                savePersistedSession(currentUser);
+                applyCurrentUserToUI();
+            }
+
+            if (isTechnicianApproved()) {
+                if (feedback) feedback.classList.add('hidden');
+                renderJobs();
+                renderMyPostedJobs();
+                switchView(isAdminUser() ? 'admin' : 'tech');
+                return;
+            }
+
+            renderPendingApprovalGate();
+            if (feedback) {
+                feedback.textContent = "Still pending admin approval. Please check again shortly.";
             }
         }
 
@@ -3106,8 +3240,9 @@
             const mainContainer = document.getElementById('main-content-container');
             const postSection = document.getElementById('view-post');
             const isPostOpen = Boolean(postSection && !postSection.classList.contains('hidden'));
+            const isPendingGate = isAccountPendingApproval();
 
-            if (!isAuthenticatedSession) {
+            if (!isAuthenticatedSession || isPendingGate) {
                 if (topNav) {
                     topNav.classList.add('hidden');
                     topNav.classList.remove('md:flex', 'flex');
@@ -3123,7 +3258,11 @@
                     mainContainer.classList.add('pt-5', 'sm:pt-7');
                 }
                 if (headerLabel) {
-                    headerLabel.textContent = "Sign In";
+                    if (!isAuthenticatedSession) {
+                        headerLabel.textContent = "Sign In";
+                    } else {
+                        headerLabel.textContent = "Sign Out";
+                    }
                 }
                 if (authBackBtn) {
                     authBackBtn.classList.add('hidden');
@@ -3161,12 +3300,16 @@
         }
 
         function handleHeaderAuthAction() {
-            if (isAuthenticatedSession) {
-                openTechnicianProfileModal();
-            } else {
+            if (!isAuthenticatedSession) {
                 switchView('auth');
                 setAuthMode('login');
+                return;
             }
+            if (isAccountPendingApproval()) {
+                handleSignOut();
+                return;
+            }
+            openTechnicianProfileModal();
         }
 
         function setAuthMode(mode) {
@@ -3218,6 +3361,8 @@
                     : (hasAdminAccess() ? "Admin • Verified" : "Verified Technician");
             }
 
+            renderPendingApprovalGate();
+
             const modePill = document.getElementById('admin-mode-pill');
             if (modePill) {
                 if (hasAdminAccess()) {
@@ -3239,6 +3384,10 @@
             if (!isAuthenticatedSession) {
                 switchView('auth');
                 setAuthMode('login');
+                return;
+            }
+            if (isAccountPendingApproval()) {
+                switchView('pending-approval');
                 return;
             }
 
@@ -3332,7 +3481,7 @@
                 skills: row.skills || "Dialog TV",
                 techId: formatSequentialNumber(resolvedNum, 3),
                 role: row.role || "technician",
-                status: row.status || "approved",
+                status: row.status || "pending",
                 bank: {
                     bankName: row.bank_name || "Commercial Bank",
                     branch: row.bank_branch || "Main Branch",
@@ -3342,10 +3491,21 @@
             };
         }
 
-        async function fetchUserProfileFromSupabase({ authUserId = null, email = null, username = null } = {}) {
+        async function fetchUserProfileFromSupabase({ id = null, authUserId = null, email = null, username = null } = {}) {
             if (!supabaseClient) return null;
 
             try {
+                if (id) {
+                    const { data, error } = await supabaseClient
+                        .from("profiles")
+                        .select("*")
+                        .eq("id", id)
+                        .limit(1);
+                    if (!error && Array.isArray(data) && data[0]) {
+                        return fromDbProfile(data[0]);
+                    }
+                }
+
                 if (username) {
                     const { data, error } = await supabaseClient
                         .from("profiles")
@@ -3620,13 +3780,36 @@
                     ...createEmptySessionUser(),
                     ...cachedUser,
                     role: isOwnerAdmin ? "admin" : (cachedUser.role || "technician"),
-                    status: isOwnerAdmin ? "approved" : (cachedUser.status || "approved")
+                    status: isOwnerAdmin ? "approved" : (cachedUser.status || "pending")
                 };
                 isAuthenticatedSession = true;
                 applyCurrentUserToUI();
                 renderJobs();
                 renderMyPostedJobs();
-                switchView(isOwnerAdmin ? 'admin' : 'tech');
+                switchView(isAccountPendingApproval() ? 'pending-approval' : (isOwnerAdmin ? 'admin' : 'tech'));
+            }
+
+            if (supabaseClient && cachedUser) {
+                const freshProfile = await fetchUserProfileFromSupabase({
+                    id: cachedUser.id,
+                    authUserId: cachedUser.authUserId,
+                    email: cachedUser.email,
+                    username: cachedUser.username
+                });
+                if (freshProfile) {
+                    const isOwnerAdmin = (freshProfile.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+                    currentUser = {
+                        ...currentUser,
+                        ...freshProfile,
+                        role: isOwnerAdmin ? "admin" : (freshProfile.role || "technician"),
+                        status: isOwnerAdmin ? "approved" : (freshProfile.status || "pending")
+                    };
+                    savePersistedSession(currentUser);
+                    applyCurrentUserToUI();
+                    renderJobs();
+                    renderMyPostedJobs();
+                    switchView(isAccountPendingApproval() ? 'pending-approval' : (isOwnerAdmin ? 'admin' : 'tech'));
+                }
             }
 
             if (!supabaseClient?.auth) {
@@ -3655,14 +3838,14 @@
                             authUserId: sessionUser.id,
                             email: sessionUser.email || profile.email,
                             role: isOwnerAdmin ? "admin" : (profile.role || "technician"),
-                            status: isOwnerAdmin ? "approved" : (profile.status || "approved")
+                            status: isOwnerAdmin ? "approved" : (profile.status || "pending")
                         };
                     } else if (cachedUser && (cachedUser.email || "").trim().toLowerCase() === (sessionUser.email || "").trim().toLowerCase()) {
                         currentUser = {
                             ...cachedUser,
                             authUserId: sessionUser.id,
                             role: isOwnerAdmin ? "admin" : (cachedUser.role || "technician"),
-                            status: isOwnerAdmin ? "approved" : (cachedUser.status || "approved")
+                            status: isOwnerAdmin ? "approved" : (cachedUser.status || "pending")
                         };
                     } else {
                         const meta = sessionUser.user_metadata || {};
@@ -3674,7 +3857,7 @@
                             email: sessionUser.email || "",
                             techId: getNextSequentialTechId(),
                             role: isOwnerAdmin ? "admin" : "technician",
-                            status: "approved"
+                            status: isOwnerAdmin ? "approved" : "pending"
                         };
                     }
 
@@ -3683,7 +3866,7 @@
                     applyCurrentUserToUI();
                     renderJobs();
                     renderMyPostedJobs();
-                    switchView(isOwnerAdmin ? 'admin' : 'tech');
+                    switchView(isAccountPendingApproval() ? 'pending-approval' : (isOwnerAdmin ? 'admin' : 'tech'));
                 } else if (!cachedUser) {
                     isAuthenticatedSession = false;
                     currentUser = createEmptySessionUser();
@@ -3719,13 +3902,16 @@
                             authUserId: u.id,
                             email: u.email || prof.email,
                             role: isOwnerAdmin ? "admin" : (prof.role || "technician"),
-                            status: isOwnerAdmin ? "approved" : (prof.status || "approved")
+                            status: isOwnerAdmin ? "approved" : (prof.status || "pending")
                         };
                         isAuthenticatedSession = true;
                         savePersistedSession(currentUser);
                         applyCurrentUserToUI();
                         renderJobs();
                         renderMyPostedJobs();
+                        if (isAccountPendingApproval()) {
+                            switchView('pending-approval');
+                        }
                     }
                 });
             } catch (err) {
@@ -3764,8 +3950,12 @@
                 view = 'auth';
             }
 
+            if (isAuthenticatedSession && isAccountPendingApproval() && view !== 'pending-approval' && view !== 'auth') {
+                view = 'pending-approval';
+            }
+
             if (view === 'admin' && !isAdminUser()) {
-                view = isAuthenticatedSession ? 'tech' : 'auth';
+                view = isAccountPendingApproval() ? 'pending-approval' : (isAuthenticatedSession ? 'tech' : 'auth');
             }
 
             if (postTransitionTimer) {
@@ -3775,11 +3965,11 @@
 
             const postSection = document.getElementById('view-post');
             const wasInPostView = Boolean(postSection && !postSection.classList.contains('hidden') && view !== 'post');
-            if (view !== 'post') {
+            if (view !== 'post' && view !== 'pending-approval') {
                 previousNonPostView = view;
             }
 
-            ['tech', 'summaries', 'ranks', 'notifications', 'post', 'admin', 'auth'].forEach(v => {
+            ['tech', 'summaries', 'ranks', 'notifications', 'pending-approval', 'post', 'admin', 'auth'].forEach(v => {
                 const section = document.getElementById(`view-${v}`);
                 if (!section) return;
                 section.classList.add('hidden');
@@ -3819,7 +4009,7 @@
             }
 
             const topNav = document.getElementById('desktop-top-nav');
-            if (!isAuthenticatedSession) {
+            if (!isAuthenticatedSession || isAccountPendingApproval()) {
                 if (topNav) {
                     topNav.classList.add('hidden');
                     topNav.classList.remove('md:flex', 'flex');
@@ -3863,7 +4053,9 @@
                 }
             }
 
-            if (isAuthenticatedSession) {
+            if (view === 'pending-approval') {
+                renderPendingApprovalGate();
+            } else if (isAuthenticatedSession && !isAccountPendingApproval()) {
                 if (view === 'summaries') {
                     renderSummariesTab();
                 } else if (view === 'ranks') {
@@ -4009,7 +4201,7 @@
                 { name: "Kasun Madushanka", district: "Kalutara" },
                 { name: "Isuru Dissanayake", district: "Kandy" }
             ];
-            if (isAuthenticatedSession && currentUser?.name) {
+            if (isAuthenticatedSession && !isAccountPendingApproval() && currentUser?.name) {
                 baselineRoster.unshift({ name: currentUser.name, district: currentUser.district || "Colombo" });
             }
             baselineRoster.forEach(t => ensureTech(t.name, t.district));
@@ -4239,6 +4431,11 @@
             const container = document.getElementById('job-feed-container');
             if (!container) return;
 
+            if (!isAuthenticatedSession || isAccountPendingApproval()) {
+                container.innerHTML = "";
+                return;
+            }
+
             const isAdmin = isAdminUser();
             const myAssignedJobsList = jobs.filter(j =>
                 j.status === 'ASSIGNED' && (isAdmin || isCurrentUserName(j.assignedTo))
@@ -4446,6 +4643,11 @@
         function renderMyPostedJobs() {
             const container = document.getElementById('my-posted-jobs-container');
             if (!container) return;
+
+            if (!isAuthenticatedSession || isAccountPendingApproval()) {
+                container.innerHTML = "";
+                return;
+            }
 
             const myJobs = jobs.filter(j => {
                 const matchOwner = isCurrentUserName(j.postedBy);
@@ -5779,16 +5981,7 @@
             e.preventDefault();
 
             if (!isTechnicianApproved()) {
-                showCommissionNotification(
-                    'Approval Required',
-                    'Pending accounts cannot publish jobs until approved by an admin.',
-                    'Open the Admin Panel or sign in with an approved technician/admin account.',
-                    'Open Admin Panel',
-                    () => {
-                        dismissCommissionAlert();
-                        switchView('admin');
-                    }
-                );
+                switchView(isAuthenticatedSession ? 'pending-approval' : 'auth');
                 return;
             }
 
@@ -6014,7 +6207,36 @@
                     .on(
                         'postgres_changes',
                         { event: '*', schema: 'public', table: 'profiles' },
-                        () => {
+                        (payload) => {
+                            const row = payload?.new;
+                            if (
+                                isAuthenticatedSession &&
+                                row &&
+                                ((currentUser.id && String(row.id) === String(currentUser.id)) ||
+                                 (currentUser.username && row.username && row.username.toLowerCase() === currentUser.username.toLowerCase()) ||
+                                 (currentUser.email && row.email && row.email.toLowerCase() === currentUser.email.toLowerCase()))
+                            ) {
+                                const updatedProf = fromDbProfile(row);
+                                const isOwnerAdmin = (updatedProf.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+                                currentUser = {
+                                    ...currentUser,
+                                    ...updatedProf,
+                                    role: isOwnerAdmin ? "admin" : (updatedProf.role || "technician"),
+                                    status: isOwnerAdmin ? "approved" : (updatedProf.status || "pending")
+                                };
+                                savePersistedSession(currentUser);
+                                applyCurrentUserToUI();
+                                if (isTechnicianApproved()) {
+                                    renderJobs();
+                                    renderMyPostedJobs();
+                                    const gateSec = document.getElementById('view-pending-approval');
+                                    if (gateSec && !gateSec.classList.contains('hidden')) {
+                                        switchView(isOwnerAdmin ? 'admin' : 'tech');
+                                    }
+                                } else {
+                                    switchView('pending-approval');
+                                }
+                            }
                             syncProfilesWithSupabase();
                         }
                     )
@@ -6061,6 +6283,7 @@
                             id: row.id,
                             techId: formatSequentialNumber(seqNum, 3),
                             name: row.full_name || 'Technician',
+                            username: row.username || '',
                             phone: row.phone || '',
                             whatsapp: row.whatsapp || row.phone || '',
                             email: row.email || '',
@@ -6074,6 +6297,18 @@
                                 accountNumber: row.bank_account || ''
                             }
                         };
+                    });
+
+                    const approvedIdsOrNames = new Set(
+                        approvedRows.map(r => String(r.id || r.full_name || '').trim().toLowerCase())
+                    );
+                    activeTechnicians = activeTechnicians.filter(t => {
+                        const key = String(t.id || t.name || '').trim().toLowerCase();
+                        const stillPending = pendingTechs.some(p =>
+                            String(p.id) === String(t.id) ||
+                            ((p.name || '').trim().toLowerCase() === (t.name || '').trim().toLowerCase() && !approvedIdsOrNames.has(key))
+                        );
+                        return !stillPending;
                     });
 
                     if (approvedRows.length > 0) {
@@ -6143,7 +6378,7 @@
                 if (t?.name) map.set(t.name.trim().toLowerCase(), t);
             });
 
-            if (isAuthenticatedSession && currentUser?.name && (currentUser.status || '').toLowerCase() === 'approved') {
+            if (isAuthenticatedSession && !isAccountPendingApproval() && currentUser?.name) {
                 const key = currentUser.name.trim().toLowerCase();
                 if (!map.has(key)) {
                     map.set(key, {
@@ -6563,13 +6798,20 @@
                 null
             );
 
-            if (supabaseClient && typeof id === 'string' && id.length > 10) {
+            if (supabaseClient) {
                 try {
-                    const { error } = await supabaseClient
-                        .from("profiles")
-                        .update({ status: "approved" })
-                        .eq("id", id);
+                    const isUuid = typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+                    let query = supabaseClient.from("profiles").update({ status: "approved" });
+                    if (isUuid) {
+                        query = query.eq("id", id);
+                    } else if (target.username) {
+                        query = query.eq("username", target.username);
+                    } else {
+                        query = query.eq("full_name", target.name);
+                    }
+                    const { error } = await query;
                     if (error) console.warn("Supabase approve error:", error.message);
+                    await syncProfilesWithSupabase();
                 } catch (err) {
                     console.warn("Supabase approve failed:", err);
                 }
@@ -6591,13 +6833,20 @@
                 null
             );
 
-            if (supabaseClient && typeof id === 'string' && id.length > 10) {
+            if (supabaseClient) {
                 try {
-                    const { error } = await supabaseClient
-                        .from("profiles")
-                        .update({ status: "rejected" })
-                        .eq("id", id);
+                    const isUuid = typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+                    let query = supabaseClient.from("profiles").update({ status: "rejected" });
+                    if (isUuid) {
+                        query = query.eq("id", id);
+                    } else if (target.username) {
+                        query = query.eq("username", target.username);
+                    } else {
+                        query = query.eq("full_name", target.name);
+                    }
+                    const { error } = await query;
                     if (error) console.warn("Supabase reject error:", error.message);
+                    await syncProfilesWithSupabase();
                 } catch (err) {
                     console.warn("Supabase reject failed:", err);
                 }
@@ -6694,12 +6943,12 @@
         }
 
         function isCurrentUserName(name) {
-            if (!isAuthenticatedSession || !name || !currentUser?.name) return false;
+            if (!isAuthenticatedSession || isAccountPendingApproval() || !name || !currentUser?.name) return false;
             return String(name).trim().toLowerCase() === String(currentUser.name).trim().toLowerCase();
         }
 
         function canViewCustomerPhone(job) {
-            if (!isAuthenticatedSession || !job) return false;
+            if (!isAuthenticatedSession || isAccountPendingApproval() || !job) return false;
             if (isAdminUser()) return true;
             if (isCurrentUserName(job.postedBy)) return true;
             if (isCurrentUserName(job.assignedTo)) return true;
@@ -6713,7 +6962,7 @@
         }
 
         function isNotificationForCurrentUser(notif) {
-            if (!isAuthenticatedSession || !notif) return false;
+            if (!isAuthenticatedSession || isAccountPendingApproval() || !notif) return false;
             if (notif.type === 'NEW_JOB') {
                 return !isCurrentUserName(notif.actor);
             }
@@ -6921,16 +7170,7 @@
          * ===================================================================== */
         async function assignJob(id) {
             if (!isTechnicianApproved()) {
-                showCommissionNotification(
-                    'Approval Required',
-                    'Your technician account is currently pending admin approval.',
-                    'Once an admin approves your profile in the Admin Panel, you can assign live jobs.',
-                    'Open Admin Panel',
-                    () => {
-                        dismissCommissionAlert();
-                        switchView('admin');
-                    }
-                );
+                switchView(isAuthenticatedSession ? 'pending-approval' : 'auth');
                 return;
             }
 
@@ -6991,6 +7231,8 @@
         }
 
         function showCommissionNotification(badge, title, body, actionLabel, actionHandler) {
+            if (isAccountPendingApproval()) return;
+
             const capsule = document.getElementById('dynamic-island-capsule');
             const searchMode = document.getElementById('dynamic-island-search-mode');
             const notifMode = document.getElementById('dynamic-island-notif-mode');
@@ -7209,6 +7451,7 @@
 
             if (authSucceeded && matchedProfile) {
                 const resolvedEmail = (authUserObj?.email || loginEmail || matchedProfile.email || "").trim();
+                const resolvedStatus = isOwnerAdmin ? "approved" : (matchedProfile.status || "pending");
                 currentUser = {
                     ...matchedProfile,
                     authUserId: authUserObj?.id || matchedProfile.authUserId || null,
@@ -7216,7 +7459,7 @@
                     name: matchedProfile.name || authUserObj?.user_metadata?.full_name || normalizedUsername,
                     email: resolvedEmail,
                     role: isOwnerAdmin ? "admin" : (matchedProfile.role || "technician"),
-                    status: isOwnerAdmin ? "approved" : (matchedProfile.status || "approved")
+                    status: resolvedStatus
                 };
 
                 isAuthenticatedSession = true;
@@ -7225,7 +7468,14 @@
                 renderJobs();
                 renderMyPostedJobs();
                 if (feedback) feedback.classList.add('hidden');
-                switchView(isOwnerAdmin ? 'admin' : 'tech');
+
+                if (isOwnerAdmin) {
+                    switchView('admin');
+                } else if (resolvedStatus.toLowerCase() !== "approved") {
+                    switchView('pending-approval');
+                } else {
+                    switchView('tech');
+                }
                 return;
             }
 
@@ -7307,11 +7557,46 @@
                         .insert([profilePayload])
                         .select()
                         .limit(1);
-                    if (!profError && Array.isArray(profData) && profData[0]) {
+                    if (profError) {
+                        console.warn("Supabase full profile insert fallback:", profError.message);
+                        const minimalPayload = {
+                            full_name: fullName,
+                            phone,
+                            email,
+                            district,
+                            area,
+                            skills: selectedRegSkills.join(", "),
+                            bank_name: bankName,
+                            bank_branch: bankBranch,
+                            bank_holder: bankHolder,
+                            bank_account: bankAccount,
+                            role: initialRole,
+                            status: initialStatus
+                        };
+                        const { data: fallbackData, error: fallbackError } = await supabaseClient
+                            .from("profiles")
+                            .insert([minimalPayload])
+                            .select()
+                            .limit(1);
+                        if (fallbackError) {
+                            console.error("Supabase profile insert error:", fallbackError.message);
+                            if (feedback) {
+                                feedback.textContent = `Could not save to database: ${fallbackError.message}. Check Supabase profiles table & RLS policies.`;
+                            }
+                            return;
+                        }
+                        if (Array.isArray(fallbackData) && fallbackData[0]) {
+                            insertedId = fallbackData[0].id;
+                        }
+                    } else if (Array.isArray(profData) && profData[0]) {
                         insertedId = profData[0].id;
                     }
                 } catch (err) {
                     console.warn("Supabase profile insert warning:", err);
+                    if (feedback) {
+                        feedback.textContent = "Network error while saving registration. Please try again.";
+                    }
+                    return;
                 }
             }
 
@@ -7340,11 +7625,16 @@
             isAuthenticatedSession = true;
             savePersistedSession(currentUser);
             applyCurrentUserToUI();
-            syncProfilesWithSupabase();
+            await syncProfilesWithSupabase();
             renderJobs();
             renderMyPostedJobs();
             if (feedback) feedback.classList.add('hidden');
-            switchView(isOwnerAdmin ? 'admin' : 'tech');
+
+            if (isOwnerAdmin) {
+                switchView('admin');
+            } else {
+                switchView('pending-approval');
+            }
         }
 
         async function handleSaveProfileEdit(e) {
@@ -7515,7 +7805,7 @@
                 ...createEmptySessionUser(),
                 ...initialCachedUser,
                 role: isInitAdmin ? "admin" : (initialCachedUser.role || "technician"),
-                status: isInitAdmin ? "approved" : (initialCachedUser.status || "approved")
+                status: isInitAdmin ? "approved" : (initialCachedUser.status || "pending")
             };
             isAuthenticatedSession = true;
         }
@@ -7527,7 +7817,11 @@
         renderAdmin();
         updateNotificationBadges();
         updatePhoneNotificationStatusUI();
-        switchView(isAuthenticatedSession ? (isAdminUser() ? 'admin' : 'tech') : 'auth');
+        switchView(
+            !isAuthenticatedSession
+                ? 'auth'
+                : (isAccountPendingApproval() ? 'pending-approval' : (isAdminUser() ? 'admin' : 'tech'))
+        );
         refreshIcons();
         restoreSupabaseAuthSession();
         syncJobsWithSupabase();
