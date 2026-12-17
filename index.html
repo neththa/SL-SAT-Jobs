@@ -1,23 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- PWA Manifest & Mobile Theme Metadata -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SL-SAT Jobs">
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SL-SAT Jobs</title>
+    <title>SL-SAT Jobs | Technician Job Exchange</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
+
     <style>
-        
         /* Apple-inspired Typography & Smooth Rendering */
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
-            background-color: #F2F2F7; /* Apple iOS System Grouped Background */
+            background-color: #F2F2F7;
             color: #1C1C1E;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
@@ -29,7 +33,7 @@
             border: none;
             border-radius: 20px;
             box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
                         box-shadow 0.4s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
@@ -41,8 +45,8 @@
         /* Apple Spring Bouncy Button Effect */
         .apple-btn {
             border-radius: 16px;
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                        background-color 0.25s ease, 
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background-color 0.25s ease,
                         box-shadow 0.3s ease;
         }
 
@@ -75,7 +79,7 @@
 
         .segmented-btn.active {
             background: #FFFFFF;
-            color: #007AFF; /* Apple System Blue */
+            color: #007AFF;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
             transform: scale(1.01);
         }
@@ -506,20 +510,20 @@
             <!-- Desktop Top Navigation Tabs (Hidden until signed in) -->
             <nav id="desktop-top-nav" class="hidden items-center">
                 <div class="segmented-bg flex items-center gap-0.5">
-                    <button onclick="switchView('tech')" id="tab-tech" class="segmented-btn active px-4 py-1.5 text-sm font-semibold">
+                    <button type="button" onclick="switchView('tech')" id="tab-tech" class="segmented-btn active px-4 py-1.5 text-sm font-semibold">
                         Technician Hub
                     </button>
-                    <button onclick="switchView('summaries')" id="tab-summaries" class="segmented-btn px-4 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
+                    <button type="button" onclick="switchView('summaries')" id="tab-summaries" class="segmented-btn px-4 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
                         Summaries
                     </button>
-                    <button onclick="switchView('ranks')" id="tab-ranks" class="segmented-btn px-4 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
+                    <button type="button" onclick="switchView('ranks')" id="tab-ranks" class="segmented-btn px-4 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
                         Ranks
                     </button>
-                    <button onclick="switchView('notifications')" id="tab-notifications" class="segmented-btn px-4 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5">
+                    <button type="button" onclick="switchView('notifications')" id="tab-notifications" class="segmented-btn px-4 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5">
                         <span>Notifications</span>
                         <span id="desktop-notif-badge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-[#007AFF] text-white">0</span>
                     </button>
-                    <button onclick="switchView('post')" id="tab-post" class="segmented-btn nav-blue-pill post-job-wave px-4 py-1.5 text-sm font-bold">
+                    <button type="button" onclick="switchView('post')" id="tab-post" class="segmented-btn nav-blue-pill post-job-wave px-4 py-1.5 text-sm font-bold">
                         Post Job
                     </button>
                 </div>
@@ -587,7 +591,7 @@
     <main id="main-content-container" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16 pb-5 sm:pb-7">
         <!-- ==================== VIEW 1: TECHNICIAN HUB ==================== -->
         <section id="view-tech" class="hidden space-y-5 animate-apple-in">
-            
+
             <!-- Bento Header Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <!-- Verified Tech ID Card (Apple Wallet Pass Style - Tap for Full Details) -->
@@ -676,7 +680,7 @@
 
             <!-- ==================== SUB-VIEW A: NETWORK FEED & COMPACT DIRECTORY ==================== -->
             <div id="hub-subview-feed" class="space-y-4">
-                <!-- Multi-Select Checkbox Filter Bar (Placed right below the 4 status cards and above the feed topic) -->
+                <!-- Multi-Select Checkbox Filter Bar -->
                 <div class="flex flex-wrap items-center justify-between gap-2" id="multi-filter-bar">
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <!-- 1. Job Type Multi-Checkbox Dropdown -->
@@ -1092,13 +1096,13 @@
                             </span>
                         </div>
                         <h3 id="my-level-headline" class="text-xl sm:text-2xl font-extrabold tracking-tight">
-                        Technician — Keep Going!
-                    </h3>
-                    <p id="my-level-subtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Complete and post jobs to level up.
-                    </p>
+                            Technician — Keep Going!
+                        </h3>
+                        <p id="my-level-subtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Complete and post jobs to level up.
+                        </p>
 
-                    <!-- Progress Bar to Next Tier -->
+                        <!-- Progress Bar to Next Tier -->
                         <div class="pt-2 space-y-1.5">
                             <div class="flex items-center justify-between text-xs font-bold">
                                 <span id="my-level-progress-label" class="text-blue-200">Progress to Platinum</span>
@@ -1326,13 +1330,7 @@
                             <div>
                                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">District *</label>
                                 <select id="reg-district" required class="apple-auth-input w-full px-3.5 py-2.5 text-sm font-medium text-slate-900">
-                                    <option value="">Select District</option>
-                                    <option value="Colombo">Colombo</option>
-                                    <option value="Kalutara">Kalutara</option>
-                                    <option value="Gampaha">Gampaha</option>
-                                    <option value="Kandy">Kandy</option>
-                                    <option value="Galle">Galle</option>
-                                    <option value="Kurunegala">Kurunegala</option>
+                                    <!-- Populated dynamically with all 25 Sri Lanka districts -->
                                 </select>
                             </div>
                             <div>
@@ -1361,13 +1359,13 @@
                     </div>
 
                     <!-- Bank Details for Commission Payouts -->
-            <div class="apple-auth-group space-y-3.5">
-                <div>
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Bank Details (For Commission)</span>
-                    <p class="text-xs text-slate-500 mt-0.5">Used when another technician completes a job you post.</p>
-                </div>
+                    <div class="apple-auth-group space-y-3.5">
+                        <div>
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Bank Details (For Commission)</span>
+                            <p class="text-xs text-slate-500 mt-0.5">Used when another technician completes a job you post.</p>
+                        </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
                                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Bank Name *</label>
                                 <select id="reg-bank-name" required class="apple-auth-input w-full px-3.5 py-2.5 text-sm font-medium text-slate-900">
@@ -1716,86 +1714,6 @@
             <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
                     <span class="text-xs font-extrabold text-red-600 uppercase tracking-wider flex items-center gap-1">
-                        <i data-lucide="x-octagon" class="w-3.5 h-3.5"></i> Close Job
-                    </span>
-                    <h3 id="close-job-modal-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Close Job</h3>
-                    <p id="close-job-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Enter why this job is closed.</p>
-                </div>
-                <button type="button" onclick="closeCloseJobModal()" class="apple-btn p-2 bg-[#F2F2F7] text-slate-600 hover:text-slate-900 shrink-0">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <form id="close-job-form" onsubmit="confirmCloseJob(event)" class="space-y-4">
-                <div>
-                    <label for="close-job-reason-input" class="block text-xs font-bold uppercase tracking-wider text-red-600 mb-1.5">
-                        Reason *
-                    </label>
-                    <textarea id="close-job-reason-input" rows="3" required placeholder="Why is this job closed? (e.g. Customer cancelled)..." class="apple-input bg-red-50/40 border border-red-200 focus:border-red-600 block w-full min-w-0 px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-2xs"></textarea>
-                    <p id="close-job-error-msg" class="hidden text-xs font-bold text-red-600 mt-1.5">
-                        Please enter a reason.
-                    </p>
-                </div>
-
-                <div class="flex items-center justify-end gap-2 pt-1">
-                    <button type="button" onclick="closeCloseJobModal()" class="apple-btn px-4 py-2 bg-[#F2F2F7] hover:bg-slate-200/80 text-slate-700 text-xs font-bold">
-                        Cancel
-                    </button>
-                    <button type="submit" class="apple-btn px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-red-500/25">
-                        <i data-lucide="x-circle" class="w-4 h-4"></i> Close Job
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Schedule Assigned Job Date Modal -->
-    <div id="schedule-job-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-        <div class="apple-card max-w-md w-full p-6 sm:p-7 space-y-5 animate-apple-in bg-white">
-            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Reschedule Customer Visit</span>
-                    <h3 id="schedule-modal-title" class="text-xl font-bold text-slate-900 mt-0.5">Schedule Job</h3>
-                    <p id="schedule-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Select the date requested by the customer.</p>
-                </div>
-                <button type="button" onclick="closeScheduleJobModal()" class="apple-btn p-2 bg-[#F2F2F7] text-slate-600 hover:text-slate-900">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <form id="schedule-job-form" onsubmit="confirmScheduleJob(event)" class="space-y-4">
-                <div>
-                    <label for="schedule-date-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                        Select Scheduled Date *
-                    </label>
-                    <input type="date" id="schedule-date-input" required class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-4 py-3 text-sm font-bold text-slate-800 shadow-xs">
-                </div>
-
-                <div>
-                    <label for="schedule-note-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                        Time / Note <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
-                    </label>
-                    <input type="text" id="schedule-note-input" placeholder="e.g. Morning 10:00 AM, Customer away today" class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-4 py-2.5 text-sm font-medium text-slate-800 shadow-xs">
-                </div>
-
-                <div class="flex items-center justify-end gap-2.5 pt-1">
-                    <button type="button" onclick="closeScheduleJobModal()" class="apple-btn px-4 py-2.5 bg-[#F2F2F7] hover:bg-slate-200/80 text-slate-700 text-xs font-bold">
-                        Cancel
-                    </button>
-                    <button type="submit" class="apple-btn px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-500/20">
-                        <i data-lucide="calendar-check" class="w-4 h-4"></i> Save Schedule
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Close Assigned Job Modal (Customer Declined / Cancelled - Mandatory Reason) -->
-    <div id="close-job-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
-        <div class="apple-card max-w-md w-full p-5 sm:p-6 space-y-4 animate-apple-in bg-white border-t-4 border-red-600">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
-                <div>
-                    <span class="text-xs font-extrabold text-red-600 uppercase tracking-wider flex items-center gap-1">
                         <i data-lucide="x-octagon" class="w-3.5 h-3.5"></i> Close Assigned Job
                     </span>
                     <h3 id="close-job-modal-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Close Job</h3>
@@ -2003,12 +1921,7 @@
                         <div class="min-w-0">
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">District *</label>
                             <select id="edit-profile-district" required class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-3.5 py-2.5 text-xs font-semibold text-slate-900 shadow-xs">
-                                <option value="Colombo">Colombo</option>
-                                <option value="Kalutara">Kalutara</option>
-                                <option value="Gampaha">Gampaha</option>
-                                <option value="Kandy">Kandy</option>
-                                <option value="Galle">Galle</option>
-                                <option value="Kurunegala">Kurunegala</option>
+                                <!-- Populated dynamically with all 25 Sri Lanka districts -->
                             </select>
                         </div>
                         <div class="min-w-0">
@@ -2550,6 +2463,9 @@
     </div>
 
     <script>
+        /* =====================================================================
+         * 1. SEQUENTIAL NUMBER & ID HELPERS
+         * ===================================================================== */
         function formatSequentialNumber(num, digits) {
             const safeNum = Math.max(1, parseInt(num, 10) || 1);
             return String(safeNum).padStart(digits, '0');
@@ -2588,6 +2504,9 @@
             return formatSequentialNumber(maxNum + 1, 3);
         }
 
+        /* =====================================================================
+         * 2. SESSION & STATE INITIALIZATION
+         * ===================================================================== */
         function createEmptySessionUser() {
             return {
                 id: null,
@@ -2678,6 +2597,7 @@
                 urgent: false,
                 status: "PENDING",
                 completedDate: null,
+                createdAt: new Date().toISOString(),
                 photos: []
             },
             {
@@ -2707,6 +2627,7 @@
                 urgent: true,
                 status: "PENDING",
                 completedDate: null,
+                createdAt: new Date().toISOString(),
                 photos: []
             },
             {
@@ -2736,6 +2657,7 @@
                 urgent: false,
                 status: "PENDING",
                 completedDate: null,
+                createdAt: new Date().toISOString(),
                 photos: []
             }
         ];
@@ -2847,6 +2769,7 @@
                 }
             }
         ];
+
         let selectedRegSkills = ["Dialog TV"];
         let activeFilters = {
             jobType: [],
@@ -2875,6 +2798,7 @@
         let postTransitionTimer = null;
         let islandNotifTimer = null;
         let selectedNotificationId = null;
+
         let notifications = [
             {
                 id: "notif-seed-1",
@@ -2890,9 +2814,34 @@
                 read: false
             }
         ];
+
         const SUPABASE_STORAGE_BUCKET = "job-attachments";
         const ADMIN_EMAIL = "nethum.induwara@gmail.com";
 
+        const SRI_LANKA_DISTRICTS = [
+            "Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo",
+            "Galle", "Gampaha", "Hambantota", "Jaffna", "Kalutara",
+            "Kandy", "Kegalle", "Kilinochchi", "Kurunegala", "Mannar",
+            "Matale", "Matara", "Monaragala", "Mullaitivu", "Nuwara Eliya",
+            "Polonnaruwa", "Puttalam", "Ratnapura", "Trincomalee", "Vavuniya"
+        ];
+
+        /* =====================================================================
+         * 3. SAFE ICON REFRESH HELPER (FIXES MISSING LUCIDE GUARD BUGS)
+         * ===================================================================== */
+        function refreshIcons() {
+            try {
+                if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn("Lucide icon refresh warning:", err);
+            }
+        }
+
+        /* =====================================================================
+         * 4. AUDIO TONE & PWA / SYSTEM NOTIFICATION ENGINE
+         * ===================================================================== */
         let audioAlertCtx = null;
 
         function unlockAlertAudioContext() {
@@ -2966,9 +2915,6 @@
 
             const perm = Notification.permission;
             if (perm === 'granted') {
-if (typeof window.subscribeDeviceToPush === "function") {
-  window.subscribeDeviceToPush();
-}
                 btn.className = "apple-btn px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5";
                 label.textContent = "Phone Alerts Active";
                 statusText.textContent = "Enabled! New jobs and updates will alert your phone with sound & vibration even when AFK.";
@@ -3002,11 +2948,20 @@ if (typeof window.subscribeDeviceToPush === "function") {
             unlockAlertAudioContext();
             playNotificationTone('NEW_JOB');
             sendDevicePushNotification({
-                title: "SLSATDispatch Alert Active",
+                title: "SL-SAT Jobs Alert Active",
                 body: "You will hear this tone & get phone notifications when new jobs arrive.",
                 jobId: null,
                 kind: 'NEW_JOB',
                 skipTone: true
+            });
+        }
+
+        // Register Service Worker safely only on http/https origins (avoids blob/preview origin errors)
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn("Service Worker registration skipped:", err);
+                });
             });
         }
 
@@ -3018,18 +2973,33 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const hasNativeNotif = ('Notification' in window) && Notification.permission === 'granted' && !isEmbeddedFrame;
 
             if (hasNativeNotif) {
-                try {
-                    const sysNotif = new Notification(title || "SLSATDispatch Alert", {
-                        body: body || "New technician dispatch update.",
-                        tag: jobId ? `slsat-${jobId}-${kind}` : `slsat-alert-${Date.now()}`,
-                        renotify: true,
-                        silent: false
-                    });
+                const notifOptions = {
+                    body: body || "New technician dispatch update.",
+                    tag: jobId ? `slsat-${jobId}-${kind}` : `slsat-alert-${Date.now()}`,
+                    renotify: true,
+                    silent: false,
+                    vibrate: [180, 90, 220],
+                    data: { jobId }
+                };
 
+                if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.ready.then((registration) => {
+                        if (registration && typeof registration.showNotification === 'function') {
+                            registration.showNotification(title || "SL-SAT Jobs Alert", notifOptions);
+                        } else {
+                            new Notification(title || "SL-SAT Jobs Alert", notifOptions);
+                        }
+                    }).catch(() => {
+                        try { new Notification(title || "SL-SAT Jobs Alert", notifOptions); } catch (e) {}
+                    });
+                    return;
+                }
+
+                try {
+                    const sysNotif = new Notification(title || "SL-SAT Jobs Alert", notifOptions);
                     if (navigator.vibrate) {
                         navigator.vibrate([180, 90, 220]);
                     }
-
                     sysNotif.onclick = () => {
                         try {
                             window.focus();
@@ -3056,6 +3026,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             unlockAlertAudioContext();
         }, { once: true });
 
+        /* =====================================================================
+         * 5. ROLE, AUTH & NAVIGATION CONTROLS
+         * ===================================================================== */
         function isAdminUser() {
             return isAuthenticatedSession && (currentUser?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
         }
@@ -3131,6 +3104,8 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const authBackBtn = document.getElementById('auth-back-btn');
             const searchDock = document.getElementById('dynamic-island-search-dock');
             const mainContainer = document.getElementById('main-content-container');
+            const postSection = document.getElementById('view-post');
+            const isPostOpen = Boolean(postSection && !postSection.classList.contains('hidden'));
 
             if (!isAuthenticatedSession) {
                 if (topNav) {
@@ -3156,9 +3131,14 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 }
             } else {
                 if (topNav) {
-                    topNav.classList.add('hidden');
-                    topNav.classList.remove('flex');
-                    topNav.classList.add('md:flex');
+                    if (isPostOpen) {
+                        topNav.classList.add('hidden');
+                        topNav.classList.remove('md:flex', 'flex');
+                    } else {
+                        topNav.classList.add('hidden');
+                        topNav.classList.remove('flex');
+                        topNav.classList.add('md:flex');
+                    }
                 }
                 if (bottomNav) {
                     bottomNav.classList.remove('hidden');
@@ -3189,6 +3169,36 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
         }
 
+        function setAuthMode(mode) {
+            authMode = mode === 'register' ? 'register' : 'login';
+            const isLogin = authMode === 'login';
+
+            const loginBtn = document.getElementById('auth-mode-login');
+            const registerBtn = document.getElementById('auth-mode-register');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const heading = document.getElementById('auth-heading');
+            const subtopic = document.getElementById('auth-subtopic');
+
+            if (loginBtn) {
+                loginBtn.classList.toggle('active', isLogin);
+                loginBtn.classList.toggle('text-slate-600', !isLogin);
+            }
+            if (registerBtn) {
+                registerBtn.classList.toggle('active', !isLogin);
+                registerBtn.classList.toggle('text-slate-600', isLogin);
+            }
+            if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+            if (registerForm) registerForm.classList.toggle('hidden', isLogin);
+
+            if (heading) {
+                heading.textContent = isLogin ? "Welcome back" : "Join SL-SAT Jobs";
+            }
+            if (subtopic) {
+                subtopic.textContent = isLogin ? "Sign in" : "Technician Registration";
+            }
+        }
+
         function applyCurrentUserToUI() {
             currentUser.role = isAdminUser() ? "admin" : "technician";
 
@@ -3209,7 +3219,6 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
 
             const modePill = document.getElementById('admin-mode-pill');
-
             if (modePill) {
                 if (hasAdminAccess()) {
                     modePill.textContent = "Admin Controls Active";
@@ -3222,10 +3231,8 @@ if (typeof window.subscribeDeviceToPush === "function") {
 
             updateAuthChromeUI();
             updateAdminVisibilityUI();
-
-            if (typeof lucide !== "undefined") {
-                lucide.createIcons();
-            }
+            updateNotificationBadges();
+            refreshIcons();
         }
 
         function openTechnicianProfileModal() {
@@ -3255,9 +3262,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('tech-profile-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") {
-                lucide.createIcons();
-            }
+            refreshIcons();
         }
 
         function closeTechnicianProfileModal() {
@@ -3296,7 +3301,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
         }
 
-        // Supabase Project Configuration
+        /* =====================================================================
+         * 6. SUPABASE CLIENT & PROFILE / JOB MAPPING
+         * ===================================================================== */
         const SUPABASE_URL = "https://ydivjwiviznvahozndyv.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tGzRyflp0lVn6oScFojzHQ_3bGDq8v6";
 
@@ -3378,7 +3385,6 @@ if (typeof window.subscribeDeviceToPush === "function") {
             return null;
         }
 
-        // Helper to build a touchable technician button/span anywhere Posted / Post or Done / Taken is shown
         function renderTouchableTechName(name, roleLabel = "Technician", jobId = null, extraClass = "") {
             const cleanName = (name || "").trim();
             if (!cleanName) {
@@ -3547,9 +3553,18 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('poster-details-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
+        function closePosterDetailsModal() {
+            const modal = document.getElementById('poster-details-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =====================================================================
+         * 7. FILTER DROPDOWNS & AUTH SESSION RESTORE
+         * ===================================================================== */
         function closeFilterDropdownWithFade(el) {
             if (!el || el.classList.contains('hidden')) return;
             el.classList.add('opacity-0', 'scale-95');
@@ -3744,7 +3759,6 @@ if (typeof window.subscribeDeviceToPush === "function") {
             setAuthMode('login');
         }
 
-        // Switch Tabs with Apple Spring Entrance (Protected behind sign-in)
         function switchView(view) {
             if (!isAuthenticatedSession && view !== 'auth') {
                 view = 'auth';
@@ -3861,7 +3875,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 }
             }
 
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function exitPostJobView() {
@@ -3945,7 +3959,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 renderJobs();
             }
 
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function handleJobSearchInput(value) {
@@ -3964,6 +3978,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             handleJobSearchInput("");
         }
 
+        /* =====================================================================
+         * 8. SUMMARIES, RANKS & JOB RENDERING
+         * ===================================================================== */
         function buildTechnicianStats() {
             const techMap = new Map();
 
@@ -4152,7 +4169,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 `;
             }).join('');
 
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function renderRanksTab() {
@@ -4215,10 +4232,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             document.getElementById('my-stat-completed').textContent = myCompleted;
             document.getElementById('my-stat-posted').textContent = myPosted;
 
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
-        // Render Jobs Feed for the active status bucket
         function renderJobs() {
             const container = document.getElementById('job-feed-container');
             if (!container) return;
@@ -4268,7 +4284,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                         <p class="text-xs text-slate-500">Change filters or post a job.</p>
                     </div>
                 `;
-                lucide.createIcons();
+                refreshIcons();
                 return;
             }
 
@@ -4318,7 +4334,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                     `;
                 }).join('');
 
-                lucide.createIcons();
+                refreshIcons();
                 return;
             }
 
@@ -4339,7 +4355,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                             </div>
                             <span class="text-xs font-semibold text-slate-400">#${job.id}</span>
                         </div>
-                        
+
                         <div>
                             <h4 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">${job.title}</h4>
                             <p class="text-xs font-semibold text-slate-600 mt-1 flex items-center gap-1.5">
@@ -4424,7 +4440,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 `;
             }).join('');
 
-            lucide.createIcons();
+            refreshIcons();
         }
 
         function renderMyPostedJobs() {
@@ -4439,6 +4455,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 const matchSearch = matchesSearchQuery(j);
                 return matchOwner && matchDist && matchServ && matchDate && matchSearch;
             });
+
             const myPostedCountEl = document.getElementById('count-my-posted');
             if (myPostedCountEl) myPostedCountEl.textContent = jobs.filter(j => isCurrentUserName(j.postedBy)).length;
 
@@ -4449,7 +4466,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                         <p class="text-xs text-slate-500">Change filters or post a job.</p>
                     </div>
                 `;
-                lucide.createIcons();
+                refreshIcons();
                 return;
             }
 
@@ -4550,9 +4567,12 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 `;
             }).join('');
 
-            lucide.createIcons();
+            refreshIcons();
         }
 
+        /* =====================================================================
+         * 9. JOB WORKFLOW ACTIONS (UNASSIGN, SCHEDULE, CLOSE, COMPLETE, POST)
+         * ===================================================================== */
         function openPosterDetailsModal(jobId) {
             const job = jobs.find(j => j.id === jobId);
             if (!job) return;
@@ -4561,12 +4581,6 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 encodeURIComponent("Job Poster"),
                 encodeURIComponent(job.id)
             );
-        }
-
-        function closePosterDetailsModal() {
-            const modal = document.getElementById('poster-details-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
         }
 
         function unassignJob(id) {
@@ -4584,7 +4598,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('unassign-reason-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
             setTimeout(() => inputEl && inputEl.focus(), 50);
         }
 
@@ -4687,7 +4701,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('schedule-job-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function closeScheduleJobModal() {
@@ -4784,7 +4798,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('close-job-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
             setTimeout(() => reasonInp && reasonInp.focus(), 50);
         }
 
@@ -4942,10 +4956,14 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 urgent: Boolean(row.urgent),
                 status: row.status || "PENDING",
                 completedDate: row.completed_date || null,
+                createdAt: row.created_at || new Date().toISOString(),
                 photos: Array.isArray(row.photos) ? row.photos : []
             };
         }
 
+        /* =====================================================================
+         * 10. COMMISSION RECEIPTS, LIGHTBOX & COMPLETION PHOTO HELPERS
+         * ===================================================================== */
         function isPdfSlipSource(srcOrFile) {
             if (!srcOrFile) return false;
             if (typeof File !== "undefined" && srcOrFile instanceof File) {
@@ -5026,7 +5044,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 if (imgBox) imgBox.classList.remove('hidden');
             }
             if (wrap) wrap.classList.remove('hidden');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function setPaidCheckboxLockState(checkboxId, labelId, textId, hintId, hasSlip, isChecked) {
@@ -5102,7 +5120,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('commission-bank-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function handleSlipFileSelected(event) {
@@ -5159,7 +5177,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                     true,
                     pendingPayoutPaidChecked
                 );
-                if (typeof lucide !== "undefined") lucide.createIcons();
+                refreshIcons();
             };
             reader.readAsDataURL(file);
         }
@@ -5228,7 +5246,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                     true,
                     detailModalPaidChecked
                 );
-                if (typeof lucide !== "undefined") lucide.createIcons();
+                refreshIcons();
             };
             reader.readAsDataURL(file);
         }
@@ -5363,7 +5381,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             if (titleEl) titleEl.textContent = lightboxItems[lightboxIndex]?.title || title;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function applyLightboxImageState() {
@@ -5549,7 +5567,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('completed-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function closeCompletedModal() {
@@ -5754,6 +5772,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             modal.classList.remove('flex');
         }
 
+        /* =====================================================================
+         * 11. POST JOB, SUPABASE SYNC & REALTIME SUBSCRIPTIONS
+         * ===================================================================== */
         async function handlePostJob(e) {
             e.preventDefault();
 
@@ -6090,6 +6111,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
         }
 
+        /* =====================================================================
+         * 12. ADMIN PANEL & TECHNICIAN MODALS
+         * ===================================================================== */
         function setAdminSubTab(tab) {
             activeAdminSubTab = tab === 'ACTIVE' ? 'ACTIVE' : 'PENDING';
             const isPending = activeAdminSubTab === 'PENDING';
@@ -6212,7 +6236,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 }
             }
 
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function openAdminTechDetailModal(encodedName) {
@@ -6329,7 +6353,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('admin-tech-detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function closeAdminTechDetailModal() {
@@ -6433,7 +6457,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('admin-job-full-detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function closeAdminJobFullDetailModal() {
@@ -6500,7 +6524,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const modal = document.getElementById('admin-pending-detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function closeAdminPendingDetailModal() {
@@ -6552,6 +6576,37 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
         }
 
+        async function rejectTech(id) {
+            if (!hasAdminAccess()) return;
+            const target = pendingTechs.find(t => String(t.id) === String(id));
+            if (!target) return;
+
+            pendingTechs = pendingTechs.filter(t => String(t.id) !== String(id));
+            renderAdmin();
+            showCommissionNotification(
+                'Application Rejected',
+                target.name,
+                'Removed from pending approval list',
+                null,
+                null
+            );
+
+            if (supabaseClient && typeof id === 'string' && id.length > 10) {
+                try {
+                    const { error } = await supabaseClient
+                        .from("profiles")
+                        .update({ status: "rejected" })
+                        .eq("id", id);
+                    if (error) console.warn("Supabase reject error:", error.message);
+                } catch (err) {
+                    console.warn("Supabase reject failed:", err);
+                }
+            }
+        }
+
+        /* =====================================================================
+         * 13. FILTERING, PRIVACY & NOTIFICATIONS CENTER
+         * ===================================================================== */
         function getJobPostedDateKey(job) {
             if (!job || !job.createdAt) return "";
             const d = new Date(job.createdAt);
@@ -6560,23 +6615,6 @@ if (typeof window.subscribeDeviceToPush === "function") {
             const m = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
             return `${y}-${m}-${day}`;
-        }
-
-        function handlePostedDateFilterChange(val) {
-            activeFilters.postedDate = (val || "").trim();
-            updateFilterLabels();
-            renderJobs();
-            if (activeFilters.postedDate) {
-                closeAllFilterDropdowns();
-            }
-        }
-
-        function clearPostedDateFilter() {
-            activeFilters.postedDate = "";
-            const input = document.getElementById('filter-posted-date-input');
-            if (input) input.value = "";
-            updateFilterLabels();
-            renderJobs();
         }
 
         function updateFilterLabels() {
@@ -6755,7 +6793,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                         <p class="text-xs text-slate-500">New jobs, job assignments, receipts, and commission payments will appear here.</p>
                     </div>
                 `;
-                if (typeof lucide !== "undefined") lucide.createIcons();
+                refreshIcons();
                 return;
             }
 
@@ -6787,7 +6825,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 `;
             }).join('');
 
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function selectNotificationItem(notifId) {
@@ -6832,7 +6870,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
 
             detailCard.classList.remove('hidden');
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
         }
 
         function closeNotificationDetail() {
@@ -6878,6 +6916,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             renderNotificationsTab();
         }
 
+        /* =====================================================================
+         * 14. ASSIGN JOB, DYNAMIC ISLAND TOASTS & WHATSAPP GROUP DISPATCH
+         * ===================================================================== */
         async function assignJob(id) {
             if (!isTechnicianApproved()) {
                 showCommissionNotification(
@@ -6991,7 +7032,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             );
             capsule.classList.add('is-notifying', 'w-[92vw]', 'max-w-[440px]', 'sm:w-[440px]', 'md:w-[480px]');
 
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
 
             islandNotifTimer = setTimeout(() => {
                 dismissCommissionAlert();
@@ -7044,7 +7085,6 @@ if (typeof window.subscribeDeviceToPush === "function") {
                     messageLines.push(customDesc);
                 }
             } else if (eventType === 'ASSIGNED') {
-                // Assigned message omits description and appends "OK 👍" after Job ID
                 messageLines = [locationText, topicText, jobIdText, "OK 👍"];
             } else {
                 messageLines = [locationText, topicText, jobIdText];
@@ -7061,7 +7101,6 @@ if (typeof window.subscribeDeviceToPush === "function") {
                 console.warn("Clipboard write skipped:", err);
             }
 
-            // Redirect to the WhatsApp group invite/chat link with pre-filled text when supported
             const shareUrl = `${WHATSAPP_GROUP_INVITE_URL}${WHATSAPP_GROUP_INVITE_URL.includes('?') ? '&' : '?'}text=${encodeURIComponent(formattedMessage)}`;
             try {
                 window.location.href = shareUrl;
@@ -7070,6 +7109,9 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
         }
 
+        /* =====================================================================
+         * 15. LOGIN, REGISTRATION & PROFILE EDIT HANDLERS
+         * ===================================================================== */
         function toggleRegSkill(skill) {
             const idx = selectedRegSkills.indexOf(skill);
             if (idx > -1) {
@@ -7375,19 +7417,27 @@ if (typeof window.subscribeDeviceToPush === "function") {
             }
         }
 
-        const SRI_LANKA_DISTRICTS = [
-            "Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo",
-            "Galle", "Gampaha", "Hambantota", "Jaffna", "Kalutara",
-            "Kandy", "Kegalle", "Kilinochchi", "Kurunegala", "Mannar",
-            "Matale", "Matara", "Monaragala", "Mullaitivu", "Nuwara Eliya",
-            "Polonnaruwa", "Puttalam", "Ratnapura", "Trincomalee", "Vavuniya"
-        ];
-
+        /* =====================================================================
+         * 16. DISTRICTS, JOB TYPE BUILDERS & BOOTSTRAP INITIALIZATION
+         * ===================================================================== */
         function populateSriLankaDistricts() {
             const jobDistrictSelect = document.getElementById('job-district');
             if (jobDistrictSelect) {
                 jobDistrictSelect.innerHTML = `<option value="">Select District</option>` +
                     SRI_LANKA_DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join('');
+            }
+
+            const regDistrictSelect = document.getElementById('reg-district');
+            if (regDistrictSelect) {
+                regDistrictSelect.innerHTML = `<option value="">Select District</option>` +
+                    SRI_LANKA_DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join('');
+            }
+
+            const editProfileDistrictSelect = document.getElementById('edit-profile-district');
+            if (editProfileDistrictSelect) {
+                editProfileDistrictSelect.innerHTML = SRI_LANKA_DISTRICTS
+                    .map(d => `<option value="${d}">${d}</option>`)
+                    .join('');
             }
 
             const filterDistrictList = document.getElementById('filter-district-list');
@@ -7432,7 +7482,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-                if (typeof lucide !== "undefined") lucide.createIcons();
+                refreshIcons();
             }
         }
 
@@ -7455,7 +7505,7 @@ if (typeof window.subscribeDeviceToPush === "function") {
             updateAutoJobTitle();
         }
 
-        // Initialize
+        // Application Bootstrap
         populateSriLankaDistricts();
         const initialCachedUser = loadPersistedSession();
         if (initialCachedUser) {
@@ -7478,102 +7528,11 @@ if (typeof window.subscribeDeviceToPush === "function") {
         updateNotificationBadges();
         updatePhoneNotificationStatusUI();
         switchView(isAuthenticatedSession ? (isAdminUser() ? 'admin' : 'tech') : 'auth');
-        lucide.createIcons();
+        refreshIcons();
         restoreSupabaseAuthSession();
         syncJobsWithSupabase();
         syncProfilesWithSupabase();
         subscribeToSupabaseRealtime();
     </script>
-    <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch((err) => {
-        console.error("Service Worker registration failed:", err);
-      });
-    });
-  }
-</script>
-<script>
-  const VAPID_PUBLIC_KEY = "BFNGf6F8G99M--5wmvsvrFbZeTgyZ-4HtUlYwdWJ4vRaNFsDvTipzbjGLLX1aOHq_z5kKCws0pkuJHhkjHfHNyU";
-
-  function urlBase64ToUint8Array(base64String) {
-    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-    const rawData = window.atob(base64);
-    const outputArray = new Uint8Array(rawData.length);
-    for (let i = 0; i < rawData.length; ++i) {
-      outputArray[i] = rawData.charCodeAt(i);
-    }
-    return outputArray;
-  }
-
-  function getSupabaseClient() {
-    const candidates = [
-      typeof sb !== "undefined" ? sb : null,
-      typeof supabaseClient !== "undefined" ? supabaseClient : null,
-      typeof db !== "undefined" ? db : null,
-      window.sb || null,
-      window.supabaseClient || null,
-      typeof supabase !== "undefined" && typeof supabase.from === "function" ? supabase : null,
-      window.supabase && typeof window.supabase.from === "function" ? window.supabase : null
-    ];
-    return candidates.find((c) => c && typeof c.from === "function") || null;
-  }
-
-  async function subscribeDeviceToPush(userMeta = {}) {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      console.warn("Push messaging is not supported on this browser.");
-      return null;
-    }
-
-    const permission = await Notification.requestPermission();
-    if (permission !== "granted") {
-      console.warn("Notification permission not granted:", permission);
-      return null;
-    }
-
-    const registration = await navigator.serviceWorker.ready;
-    let subscription = await registration.pushManager.getSubscription();
-
-    if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-      });
-    }
-
-    const client = getSupabaseClient();
-    const subJson = subscription.toJSON();
-
-    if (client && subJson.endpoint && subJson.keys) {
-      const { error } = await client
-        .from("push_subscriptions")
-        .upsert(
-          {
-            endpoint: subJson.endpoint,
-            p256dh: subJson.keys.p256dh,
-            auth: subJson.keys.auth,
-            user_email: userMeta.email || (typeof currentUser !== "undefined" ? currentUser?.email : null) || null,
-            role: userMeta.role || (typeof currentUser !== "undefined" ? currentUser?.role : null) || null,
-            updated_at: new Date().toISOString()
-          },
-          { onConflict: "endpoint" }
-        );
-
-      if (error) {
-        console.error("Failed to save push subscription to Supabase:", error);
-      } else {
-        console.log("Push subscription saved to Supabase!");
-      }
-    } else {
-      console.warn("Supabase client with .from() not found on page.");
-    }
-
-    return subscription;
-  }
-
-  window.subscribeDeviceToPush = subscribeDeviceToPush;
-</script>
-
 </body>
 </html>
