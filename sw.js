@@ -26,8 +26,8 @@ self.addEventListener("push", (event) => {
 
   const options = {
     body: data.body,
-    icon: "./icon-153.png",
-    badge: "./icon-153.png",
+    icon: "./icon-513.png",
+    badge: "./icon-513.png",
     data: { url: data.url || "./" }
   };
 
@@ -44,7 +44,11 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ("focus" in client) {
-          client.navigate(targetUrl);
+          try {
+            if (targetUrl && client.url && !client.url.endsWith("/") && client.url !== targetUrl && "navigate" in client) {
+              client.navigate(targetUrl);
+            }
+          } catch (e) {}
           return client.focus();
         }
       }
@@ -54,4 +58,3 @@ self.addEventListener("notificationclick", (event) => {
     })
   );
 });
-
