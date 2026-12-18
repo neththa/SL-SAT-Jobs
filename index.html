@@ -1744,17 +1744,20 @@
                     <label for="schedule-note-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                         Note <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
                     </label>
-                    <input type="text" id="schedule-note-input" placeholder="e.g. Morning 10 AM" class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-4 py-2.5 text-sm font-medium text-slate-800 shadow-xs">
+                    <input type="text" id="schedule-note-input" placeholder="e.g. Morning visit or call customer first" class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-4 py-3 text-sm font-medium text-slate-800 shadow-xs">
                 </div>
 
-                <div class="flex items-center justify-end gap-2.5 pt-1">
-                    <button type="button" onclick="closeScheduleJobModal()" class="apple-btn px-4 py-2.5 bg-[#F2F2F7] hover:bg-slate-200/80 text-slate-700 text-xs font-bold">
-                        Cancel
-                    </button>
-                    <button type="submit" class="apple-btn px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-500/20">
-                        <i data-lucide="calendar-check" class="w-4 h-4"></i> Save Date
-                    </button>
-                </div>
+                    <div class="flex items-center justify-end gap-2.5 pt-1">
+                        <button type="button" onclick="closeScheduleJobModal()" class="apple-btn px-4 py-2.5 bg-[#F2F2F7] hover:bg-slate-200/80 text-slate-700 text-xs font-bold">
+                            Cancel
+                        </button>
+                        <a id="schedule-gcal-link" href="#" target="_blank" rel="noopener noreferrer" class="apple-btn px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i> Add to Google Calendar
+                        </a>
+                        <button type="submit" class="apple-btn px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-500/20">
+                            <i data-lucide="calendar-check" class="w-4 h-4"></i> Save Date
+                        </button>
+                    </div>
             </form>
         </div>
     </div>
@@ -2393,14 +2396,14 @@
         </div>
     </div>
 
-    <!-- Admin Pending Technician Approval Full Details Modal -->
+    <!-- Admin Pending Technician Inspection Modal (Fixes missing #admin-pending-detail-modal crash) -->
     <div id="admin-pending-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
         <div class="apple-card max-w-lg w-full p-5 sm:p-6 space-y-4 animate-apple-in bg-white max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 uppercase tracking-wider">Pending Approval</span>
-                        <span id="admin-pending-modal-id" class="text-xs font-bold text-slate-400">REQ-ID</span>
+                        <span id="admin-pending-modal-id" class="text-xs font-bold text-slate-400">001</span>
                     </div>
                     <h3 id="admin-pending-modal-name" class="text-xl font-bold text-slate-900 mt-1">Technician Name</h3>
                     <p id="admin-pending-modal-area" class="text-xs font-semibold text-slate-500 mt-0.5">Service Area</p>
@@ -2410,44 +2413,42 @@
                 </button>
             </div>
 
-            <!-- Personal & Contact Details -->
-            <div class="bg-[#F2F2F7] p-4 rounded-2xl space-y-2 text-xs">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Personal & Registration Details</span>
+            <div class="space-y-2 text-xs bg-[#F2F2F7] p-4 rounded-2xl">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Applicant Details</span>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-500 font-semibold">Full Name</span>
+                    <span class="text-slate-400 font-semibold">Full Name</span>
                     <span id="admin-pending-modal-fullname" class="text-slate-900 font-bold text-right">-</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-500 font-semibold">Mobile Number</span>
-                    <a id="admin-pending-modal-phone" href="#" class="text-[#007AFF] font-extrabold hover:underline text-right">-</a>
+                    <span class="text-slate-400 font-semibold">Phone</span>
+                    <a id="admin-pending-modal-phone" href="#" class="text-[#007AFF] font-bold text-right hover:underline">-</a>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-500 font-semibold">Email Address</span>
+                    <span class="text-slate-400 font-semibold">Email</span>
                     <span id="admin-pending-modal-email" class="text-slate-900 font-bold text-right break-all">-</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-500 font-semibold">District</span>
+                    <span class="text-slate-400 font-semibold">District</span>
                     <span id="admin-pending-modal-district" class="text-slate-900 font-bold text-right">-</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-500 font-semibold">Service Area / Town</span>
+                    <span class="text-slate-400 font-semibold">Service Area</span>
                     <span id="admin-pending-modal-service-area" class="text-slate-900 font-bold text-right">-</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-500 font-semibold">Service Skills</span>
+                    <span class="text-slate-400 font-semibold">Skills</span>
                     <span id="admin-pending-modal-skills" class="text-slate-900 font-bold text-right">-</span>
                 </div>
             </div>
 
-            <!-- Bank Payout Details -->
-            <div class="bg-blue-50/80 p-4 rounded-2xl space-y-2 text-xs">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Bank Details (For Referral Commission Payouts)</span>
+            <div class="space-y-2 text-xs bg-blue-50/70 p-4 rounded-2xl">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-[#007AFF] mb-1">Commission Bank Details</span>
                 <div class="flex justify-between gap-2">
                     <span class="text-slate-500 font-semibold">Bank Name</span>
                     <span id="admin-pending-modal-bank-name" class="text-slate-900 font-bold text-right">-</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-500 font-semibold">Branch Name</span>
+                    <span class="text-slate-500 font-semibold">Branch</span>
                     <span id="admin-pending-modal-bank-branch" class="text-slate-900 font-bold text-right">-</span>
                 </div>
                 <div class="flex justify-between gap-2">
@@ -2460,20 +2461,150 @@
                 </div>
             </div>
 
-            <!-- Quick Call & Approve / Reject Actions -->
-            <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
-                <a id="admin-pending-modal-call-btn" href="#" class="apple-btn px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-[#007AFF] text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-                    <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call Applicant
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <a id="admin-pending-modal-call-btn" href="#" class="apple-btn px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="phone-call" class="w-4 h-4"></i> Call Applicant
                 </a>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button type="button" id="admin-pending-modal-reject-btn" class="apple-btn px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="admin-pending-modal-reject-btn" class="apple-btn px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">
                         Reject
                     </button>
-                    <button type="button" id="admin-pending-modal-approve-btn" class="apple-btn px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Approve Technician
+                    <button type="button" id="admin-pending-modal-approve-btn" class="apple-btn px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                        Approve
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Edit Pending Job Modal (Accessible from My Posted Jobs for PENDING jobs only) -->
+    <div id="edit-job-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
+        <div class="apple-card max-w-xl w-full p-5 sm:p-7 space-y-5 animate-apple-in bg-white max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#007AFF] uppercase tracking-wider">Edit Pending Job</span>
+                        <span id="edit-job-modal-id" class="text-xs font-bold text-slate-400">#0001</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">Update Job Details</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Changes update both the live feed and the database immediately.</p>
+                </div>
+                <button type="button" onclick="closeEditJobModal()" class="apple-btn p-2 bg-[#F2F2F7] text-slate-600 hover:text-slate-900 shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="edit-job-form" onsubmit="handleSaveEditedJob(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Job Type *</label>
+                        <select id="edit-job-type" onchange="updateEditAutoJobTitle()" required class="apple-input bg-[#F2F2F7] w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900">
+                            <option value="Dialog TV">Dialog TV</option>
+                            <option value="Freesat">Freesat</option>
+                            <option value="Wi-Fi">Wi-Fi</option>
+                            <option value="CCTV">CCTV</option>
+                            <option value="DD Free">DD Free</option>
+                            <option value="Airtel">Airtel</option>
+                            <option value="Sundirect">Sundirect</option>
+                            <option value="Videocon">Videocon</option>
+                            <option value="TATA Play">TATA Play</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Service Category *</label>
+                        <select id="edit-job-nature" onchange="updateEditAutoJobTitle()" required class="apple-input bg-[#F2F2F7] w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900">
+                            <option value="New Installation">New Installation</option>
+                            <option value="STB Only">STB Only</option>
+                            <option value="Repair">Repair</option>
+                            <option value="Re-fixing">Re-fixing</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-[#F2F2F7] flex items-center justify-between gap-2">
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Updated Auto-Title</span>
+                        <span id="edit-job-auto-title" class="text-sm font-extrabold text-slate-900 block mt-0.5">-</span>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white text-[#007AFF] shadow-2xs shrink-0">Auto</span>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Notes (Optional)</label>
+                    <textarea id="edit-job-desc" rows="3" placeholder="Roof type, signal issue, or extra notes..." class="apple-input bg-[#F2F2F7] w-full px-3.5 py-2.5 text-sm font-medium text-slate-900"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">District *</label>
+                        <select id="edit-job-district" required class="apple-input bg-[#F2F2F7] w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900">
+                            <!-- Populated dynamically with all 25 Sri Lanka districts -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nearest Town *</label>
+                        <input type="text" id="edit-job-town" required class="apple-input bg-[#F2F2F7] w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Customer Phone Number *</label>
+                    <input type="tel" id="edit-job-cust-phone" required class="apple-input bg-[#F2F2F7] w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                    <button type="button" onclick="openDeleteJobReasonModal()" class="apple-btn px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm shadow-red-500/20">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Delete Job
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeEditJobModal()" class="apple-btn px-4 py-2.5 bg-[#F2F2F7] hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-bold">
+                            Cancel
+                        </button>
+                        <button type="submit" class="apple-btn px-5 py-2.5 bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20">
+                            <i data-lucide="check" class="w-4 h-4"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Job Mandatory Reason Modal (Reports to Admin & Marks Status as DELETED in DB) -->
+    <div id="delete-job-reason-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="apple-card max-w-md w-full p-5 sm:p-6 space-y-4 animate-apple-in bg-white border-t-4 border-red-600">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                    <span class="text-xs font-extrabold text-red-600 uppercase tracking-wider flex items-center gap-1">
+                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Confirm Job Deletion
+                    </span>
+                    <h3 id="delete-job-modal-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Delete Job</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Enter a reason. This will be reported to Admin and marked as <strong>DELETED</strong> in the database.</p>
+                </div>
+                <button type="button" onclick="closeDeleteJobReasonModal()" class="apple-btn p-2 bg-[#F2F2F7] text-slate-600 hover:text-slate-900 shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="delete-job-reason-form" onsubmit="confirmDeletePendingJob(event)" class="space-y-4">
+                <div>
+                    <label for="delete-job-reason-input" class="block text-xs font-bold uppercase tracking-wider text-red-600 mb-1.5">
+                        Reason for deleting job <span class="text-red-600">*</span>
+                    </label>
+                    <textarea id="delete-job-reason-input" rows="3" required placeholder="e.g. Posted by mistake, duplicate job, wrong area..." class="apple-input bg-red-50/40 border border-red-200 focus:border-red-600 block w-full min-w-0 px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-2xs"></textarea>
+                    <p id="delete-job-error-msg" class="hidden text-xs font-bold text-red-600 mt-1.5">
+                        Please enter a reason before deleting this job.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeDeleteJobReasonModal()" class="apple-btn px-4 py-2 bg-[#F2F2F7] hover:bg-slate-200/80 text-slate-700 text-xs font-bold">
+                        Cancel
+                    </button>
+                    <button type="submit" class="apple-btn px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-red-500/25">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Confirm Delete
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -2620,133 +2751,9 @@
             }
         }
 
-        let jobs = [
-            {
-                id: "0001",
-                jobType: "Dialog TV",
-                serviceNature: "New Installation",
-                title: "Dialog TV New Installation",
-                district: "Colombo",
-                town: "Piliyandala",
-                commission: "2,500",
-                desc: "New dish installation on single-story roof with 25m RG6 cable.",
-                postedBy: "Nimal Silva",
-                posterBank: {
-                    bankName: "Commercial Bank",
-                    branch: "Piliyandala",
-                    holder: "W. A. N. Silva",
-                    accountNumber: "8192045123"
-                },
-                assignedTo: null,
-                assignedDate: null,
-                completedBy: null,
-                commissionPaid: false,
-                commissionSlip: null,
-                custName: "Ruwan Bandara",
-                custPhone: "071 845 2290",
-                schedule: "Tomorrow • Morning",
-                urgent: false,
-                status: "PENDING",
-                completedDate: null,
-                createdAt: new Date().toISOString(),
-                photos: []
-            },
-            {
-                id: "0002",
-                jobType: "Freesat",
-                serviceNature: "New Installation",
-                title: "Freesat New Installation",
-                district: "Kalutara",
-                town: "Horana",
-                commission: "2,200",
-                desc: "Fresh Freesat dish alignment and receiver activation at residence.",
-                postedBy: "Nimal Silva",
-                posterBank: {
-                    bankName: "Commercial Bank",
-                    branch: "Piliyandala",
-                    holder: "W. A. N. Silva",
-                    accountNumber: "8192045123"
-                },
-                assignedTo: null,
-                assignedDate: null,
-                completedBy: null,
-                commissionPaid: false,
-                commissionSlip: null,
-                custName: "Dinesh Perera",
-                custPhone: "077 214 8831",
-                schedule: "Today • Afternoon",
-                urgent: true,
-                status: "PENDING",
-                completedDate: null,
-                createdAt: new Date().toISOString(),
-                photos: []
-            },
-            {
-                id: "0003",
-                jobType: "CCTV",
-                serviceNature: "New Installation",
-                title: "CCTV New Installation",
-                district: "Galle",
-                town: "Unawatuna",
-                commission: "4,500",
-                desc: "4-camera HD surveillance setup with 1TB HDD and mobile app view.",
-                postedBy: "Tharindu Jayawardena",
-                posterBank: {
-                    bankName: "Hatton National Bank (HNB)",
-                    branch: "Kandy",
-                    holder: "T. Jayawardena",
-                    accountNumber: "014020088412"
-                },
-                assignedTo: null,
-                assignedDate: null,
-                completedBy: null,
-                commissionPaid: false,
-                commissionSlip: null,
-                custName: "Kavindu Silva",
-                custPhone: "075 609 4412",
-                schedule: "Tomorrow • 10:00 AM",
-                urgent: false,
-                status: "PENDING",
-                completedDate: null,
-                createdAt: new Date().toISOString(),
-                photos: []
-            }
-        ];
+        let jobs = [];
 
-        let pendingTechs = [
-            {
-                id: "tech-req-1",
-                techId: "005",
-                name: "Lahiru Senanayake",
-                area: "Horana, Kalutara",
-                skills: "Dialog TV, Freesat",
-                phone: "077 901 3344"
-            },
-            {
-                id: "tech-req-2",
-                techId: "006",
-                name: "Chamara Wijesinghe",
-                area: "Kadawatha, Gampaha",
-                skills: "CCTV, Wi-Fi",
-                phone: "072 618 4409"
-            },
-            {
-                id: "tech-req-3",
-                techId: "007",
-                name: "Kasun Madushanka",
-                area: "Panadura, Kalutara",
-                skills: "Dialog TV, Wi-Fi, CCTV",
-                phone: "071 402 8891"
-            },
-            {
-                id: "tech-req-4",
-                techId: "008",
-                name: "Isuru Dissanayake",
-                area: "Katugastota, Kandy",
-                skills: "Freesat, CCTV",
-                phone: "070 882 1934"
-            }
-        ];
+        let pendingTechs = [];
 
         let selectedJobType = "Dialog TV";
         let selectedServiceNature = "New Installation";
@@ -2754,72 +2761,7 @@
         let activeHubSubTab = "FEED";
         let activeAdminSubTab = "PENDING";
         let authMode = "login";
-        let activeTechnicians = [
-            {
-                id: "active-tech-1",
-                techId: "001",
-                name: "Nimal Silva",
-                phone: "071 845 2290",
-                email: "nimal.silva@slsat.lk",
-                district: "Colombo",
-                area: "Piliyandala, Colombo",
-                skills: "Dialog TV, Freesat, Wi-Fi",
-                bank: {
-                    bankName: "Commercial Bank",
-                    branch: "Piliyandala",
-                    holder: "W. A. N. Silva",
-                    accountNumber: "8192045123"
-                }
-            },
-            {
-                id: "active-tech-2",
-                techId: "002",
-                name: "Tharindu Jayawardena",
-                phone: "077 412 8830",
-                email: "tharindu.j@slsat.lk",
-                district: "Kandy",
-                area: "Peradeniya, Kandy",
-                skills: "CCTV, Wi-Fi, Dialog TV",
-                bank: {
-                    bankName: "Hatton National Bank (HNB)",
-                    branch: "Kandy",
-                    holder: "T. Jayawardena",
-                    accountNumber: "014020088412"
-                }
-            },
-            {
-                id: "active-tech-3",
-                techId: "003",
-                name: "Lahiru Senanayake",
-                phone: "077 901 3344",
-                email: "lahiru.s@slsat.lk",
-                district: "Kalutara",
-                area: "Horana, Kalutara",
-                skills: "Dialog TV, Freesat",
-                bank: {
-                    bankName: "Sampath Bank",
-                    branch: "Horana",
-                    holder: "L. Senanayake",
-                    accountNumber: "1029384756"
-                }
-            },
-            {
-                id: "active-tech-4",
-                techId: "004",
-                name: "Chamara Wijesinghe",
-                phone: "072 618 4409",
-                email: "chamara.w@slsat.lk",
-                district: "Gampaha",
-                area: "Kadawatha, Gampaha",
-                skills: "CCTV, Wi-Fi",
-                bank: {
-                    bankName: "Bank of Ceylon (BOC)",
-                    branch: "Kadawatha",
-                    holder: "C. Wijesinghe",
-                    accountNumber: "7741209981"
-                }
-            }
-        ];
+        let activeTechnicians = [];
 
         let selectedRegSkills = ["Dialog TV"];
         let activeFilters = {
@@ -2838,6 +2780,9 @@
         let pendingUnassignJobId = null;
         let pendingScheduleJobId = null;
         let pendingCloseJobId = null;
+        let editingJobId = null;
+        let lastSystemNotifTimestamp = 0;
+        const SYSTEM_NOTIF_COOLDOWN_MS = 8000;
         let lightboxItems = [];
         let lightboxIndex = 0;
         let lightboxZoom = 1;
@@ -2850,24 +2795,11 @@
         let islandNotifTimer = null;
         let selectedNotificationId = null;
 
-        let notifications = [
-            {
-                id: "notif-seed-1",
-                type: "NEW_JOB",
-                tag: "New Job Posted",
-                title: "New Job Available: Dialog TV New Installation",
-                message: "Nimal Silva posted Job #0001 in Piliyandala, Colombo.",
-                jobId: "0001",
-                recipients: ["ALL_EXCEPT_POSTER"],
-                actor: "Nimal Silva",
-                targetUser: null,
-                createdAt: "Just now",
-                read: false
-            }
-        ];
+        let notifications = [];
 
         const SUPABASE_STORAGE_BUCKET = "job-attachments";
         const ADMIN_EMAIL = "nethum.induwara@gmail.com";
+        const WEB_PUSH_VAPID_PUBLIC_KEY = ""; // Set your VAPID public key (base64url) to enable PushManager subscriptions
 
         const SRI_LANKA_DISTRICTS = [
             "Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo",
@@ -2989,10 +2921,92 @@
                     console.warn("Notification permission request warning:", err);
                 }
             }
+            if ('Notification' in window && Notification.permission === 'granted') {
+                await syncWebPushSubscriptionToSupabase();
+            }
             updatePhoneNotificationStatusUI();
             if (playTest) {
                 testPhoneAlertTone();
             }
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        async function syncWebPushSubscriptionToSupabase() {
+            if (!supabaseClient || !WEB_PUSH_VAPID_PUBLIC_KEY) return;
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+            if (Notification.permission !== 'granted') return;
+
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(WEB_PUSH_VAPID_PUBLIC_KEY)
+                    });
+                }
+
+                const json = sub.toJSON();
+                const p256dh = json?.keys?.p256dh || "";
+                const auth = json?.keys?.auth || "";
+                if (!sub?.endpoint || !p256dh || !auth) return;
+
+                await supabaseClient
+                    .from("push_subscriptions")
+                    .upsert([{
+                        endpoint: sub.endpoint,
+                        p256dh,
+                        auth,
+                        technician_name: (currentUser?.name || "").trim() || null,
+                        email: (currentUser?.email || "").trim().toLowerCase() || null,
+                        updated_at: new Date().toISOString()
+                    }], { onConflict: "endpoint" });
+            } catch (err) {
+                console.warn("Web push subscription sync skipped:", err);
+            }
+        }
+
+        function buildGoogleCalendarUrl(job) {
+            if (!job?.scheduledDate) return "#";
+            const cleanDate = String(job.scheduledDate).replace(/-/g, "");
+            if (!/^\d{8}$/.test(cleanDate)) return "#";
+            const start = `${cleanDate}T080000`;
+            const end = `${cleanDate}T090000`;
+            const title = encodeURIComponent(`#${job.id} ${job.title || "Job"} - ${job.town || ""}`);
+            const details = encodeURIComponent(
+                `District: ${job.district || ""}\nTown: ${job.town || ""}\nNote: ${job.scheduledNote || job.desc || ""}`
+            );
+            const location = encodeURIComponent(`${job.town || ""}, ${job.district || ""}, Sri Lanka`);
+            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&ctz=Asia/Colombo&details=${details}&location=${location}`;
+        }
+
+        function refreshScheduleGoogleCalendarLink(job) {
+            const linkEl = document.getElementById('schedule-gcal-link');
+            const dateInp = document.getElementById('schedule-date-input');
+            const noteInp = document.getElementById('schedule-note-input');
+            if (!linkEl || !job) return;
+
+            const currentAssignedTo = (job.assignedTo || currentUser?.name || "").trim();
+            const previewJob = {
+                ...job,
+                assignedTo: currentAssignedTo,
+                scheduledDate: (dateInp?.value || job.scheduledDate || "").trim(),
+                scheduledNote: (noteInp?.value ?? job.scheduledNote ?? "").trim()
+            };
+            const url = buildGoogleCalendarUrl(previewJob);
+            linkEl.href = url;
+            linkEl.classList.toggle('opacity-50', url === '#');
+            linkEl.classList.toggle('pointer-events-none', url === '#');
         }
 
         function testPhoneAlertTone() {
@@ -3024,9 +3038,17 @@
             const hasNativeNotif = ('Notification' in window) && Notification.permission === 'granted' && !isEmbeddedFrame;
 
             if (hasNativeNotif) {
+                const nowMs = Date.now();
+                // Rate-limit / cooldown to prevent Chrome anti-spam / scam detection auto-blocking
+                if (nowMs - lastSystemNotifTimestamp < SYSTEM_NOTIF_COOLDOWN_MS && kind !== 'TEST') {
+                    if (!skipTone) playNotificationTone(kind);
+                    return;
+                }
+                lastSystemNotifTimestamp = nowMs;
+
                 const notifOptions = {
                     body: body || "New technician dispatch update.",
-                    tag: jobId ? `slsat-${jobId}-${kind}` : `slsat-alert-${Date.now()}`,
+                    tag: "slsat-job-alert",
                     renotify: true,
                     silent: false,
                     vibrate: [180, 90, 220],
@@ -4193,17 +4215,13 @@
                 return techMap.get(key);
             };
 
-            const baselineRoster = [
-                { name: "Nimal Silva", district: "Colombo" },
-                { name: "Tharindu Jayawardena", district: "Kandy" },
-                { name: "Lahiru Senanayake", district: "Kalutara" },
-                { name: "Chamara Wijesinghe", district: "Gampaha" },
-                { name: "Kasun Madushanka", district: "Kalutara" },
-                { name: "Isuru Dissanayake", district: "Kandy" }
-            ];
+            const baselineRoster = [];
             if (isAuthenticatedSession && !isAccountPendingApproval() && currentUser?.name) {
-                baselineRoster.unshift({ name: currentUser.name, district: currentUser.district || "Colombo" });
+                baselineRoster.push({ name: currentUser.name, district: currentUser.district || "Colombo" });
             }
+            activeTechnicians.forEach(t => {
+                if (t?.name) baselineRoster.push({ name: t.name, district: t.district || "Colombo" });
+            });
             baselineRoster.forEach(t => ensureTech(t.name, t.district));
 
             (pendingTechs || []).forEach(p => {
@@ -4675,14 +4693,18 @@
             container.innerHTML = myJobs.map((job, idx) => {
                 const isPaid = Boolean(job.commissionPaid);
                 const isClosed = job.status === 'CLOSED';
+                const isDeleted = job.status === 'DELETED';
+                const isPending = job.status === 'PENDING';
                 const showPaymentStatus = job.status === 'COMPLETED' || job.status === 'ASSIGNED';
-                const statusColor = isClosed
+                const statusColor = isDeleted
                     ? 'bg-red-100 text-red-700'
-                    : job.status === 'COMPLETED'
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : job.status === 'ASSIGNED'
-                            ? 'bg-blue-50 text-[#007AFF]'
-                            : 'bg-amber-50 text-amber-700';
+                    : isClosed
+                        ? 'bg-red-100 text-red-700'
+                        : job.status === 'COMPLETED'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : job.status === 'ASSIGNED'
+                                ? 'bg-blue-50 text-[#007AFF]'
+                                : 'bg-amber-50 text-amber-700';
 
                 const paymentBadgeClass = isPaid
                     ? 'bg-emerald-600 text-white'
@@ -4691,7 +4713,7 @@
                 const takenByName = job.completedBy || job.assignedTo || job.closedBy || null;
 
                 return `
-                <div class="apple-card p-4 space-y-3 animate-apple-in ${isClosed ? 'border-l-4 border-red-500' : ''}" style="animation-delay: ${idx * 50}ms">
+                <div class="apple-card p-4 space-y-3 animate-apple-in ${(isClosed || isDeleted) ? 'border-l-4 border-red-500 opacity-85' : ''}" style="animation-delay: ${idx * 50}ms">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
@@ -4701,8 +4723,12 @@
                             <h4 class="text-base font-bold text-slate-900 mt-1">${job.title}</h4>
                             <p class="text-xs text-slate-500">${job.town}, ${job.district}</p>
                         </div>
-                        <div class="text-right shrink-0">
-                            ${isClosed ? `
+                        <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
+                            ${isDeleted ? `
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">
+                                    DELETED
+                                </span>
+                            ` : isClosed ? `
                                 <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">
                                     CLOSED
                                 </span>
@@ -4715,8 +4741,25 @@
                                     AWAITING CLAIM
                                 </span>
                             `}
+                            ${isPending ? `
+                                <button type="button" onclick="openEditJobModal('${job.id}')" class="apple-btn px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#007AFF] border border-blue-200/80 text-xs font-bold inline-flex items-center gap-1">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                                </button>
+                            ` : ''}
                         </div>
                     </div>
+
+                    ${isDeleted ? `
+                        <div class="p-3 rounded-2xl bg-red-50/90 border border-red-200/80 space-y-1 text-xs">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600 block">Deleted Reason (Reported to Admin)</span>
+                            <p class="text-slate-800 font-semibold">${job.deletedReason || 'Deleted by job poster.'}</p>
+                            <p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1">
+                                <span>Deleted by</span>
+                                ${renderTouchableTechName(job.deletedBy || job.postedBy || 'Technician', 'Deleting Technician', job.id, 'text-slate-700')}
+                                ${job.deletedDate ? `<span>• ${job.deletedDate}</span>` : ''}
+                            </p>
+                        </div>
+                    ` : ''}
 
                     ${isClosed ? `
                         <div class="p-3 rounded-2xl bg-red-50/90 border border-red-200/80 space-y-1 text-xs">
@@ -4899,6 +4942,9 @@
             if (noteInp) {
                 noteInp.value = job.scheduledNote || "";
             }
+            if (dateInp) dateInp.oninput = () => refreshScheduleGoogleCalendarLink(job);
+            if (noteInp) noteInp.oninput = () => refreshScheduleGoogleCalendarLink(job);
+            refreshScheduleGoogleCalendarLink(job);
 
             const modal = document.getElementById('schedule-job-modal');
             modal.classList.remove('hidden');
@@ -4940,10 +4986,13 @@
 
             job.scheduledDate = rawDate;
             job.scheduledNote = noteText;
+            job.assignedTo = job.assignedTo || currentUser.name || null;
             job.schedule = noteText
                 ? `Scheduled: ${formattedDate} • ${noteText}`
                 : `Scheduled: ${formattedDate}`;
 
+            refreshScheduleGoogleCalendarLink(job);
+            syncWebPushSubscriptionToSupabase();
             closeScheduleJobModal();
             renderJobs();
             renderMyPostedJobs();
@@ -5104,6 +5153,9 @@
                     closedReason: job.closedReason || null,
                     closedBy: job.closedBy || null,
                     closedDate: job.closedDate || null,
+                    deletedReason: job.deletedReason || null,
+                    deletedBy: job.deletedBy || null,
+                    deletedDate: job.deletedDate || null,
                     completedBy: job.completedBy || null,
                     commissionPaid: Boolean(job.commissionPaid),
                     commissionSlip: job.commissionSlip || null
@@ -5149,6 +5201,9 @@
                 closedReason: rawBank.closedReason || null,
                 closedBy: rawBank.closedBy || null,
                 closedDate: rawBank.closedDate || null,
+                deletedReason: rawBank.deletedReason || null,
+                deletedBy: rawBank.deletedBy || null,
+                deletedDate: rawBank.deletedDate || null,
                 completedBy: rawBank.completedBy || null,
                 commissionPaid: Boolean(rawBank.commissionPaid),
                 commissionSlip: rawBank.commissionSlip || null,
@@ -5284,21 +5339,29 @@
 
         function openCommissionModal(job) {
             if (!job) return;
+
             activePayoutJobId = job.id;
             pendingSlipDataUrl = job.commissionSlip || "";
             pendingSlipFile = null;
             pendingPayoutPaidChecked = Boolean(pendingSlipDataUrl && job.commissionPaid);
 
             const bank = job.posterBank || {};
-            document.getElementById('payout-job-title').textContent = `#${job.id} • ${job.title}`;
-            document.getElementById('payout-poster-name').textContent = job.postedBy || "Technician";
-            document.getElementById('payout-bank-name').textContent = bank.bankName || "Commercial Bank";
-            document.getElementById('payout-bank-branch').textContent = bank.branch || "Main Branch";
-            document.getElementById('payout-bank-holder').textContent = bank.holder || job.postedBy || "Technician";
-            document.getElementById('payout-bank-account').textContent = bank.accountNumber || "8192045123";
+            const titleEl = document.getElementById('payout-job-title');
+            const posterEl = document.getElementById('payout-poster-name');
+            const bankNameEl = document.getElementById('payout-bank-name');
+            const branchEl = document.getElementById('payout-bank-branch');
+            const holderEl = document.getElementById('payout-bank-holder');
+            const accountEl = document.getElementById('payout-bank-account');
 
-            const fileInput = document.getElementById('payout-slip-input');
-            if (fileInput) fileInput.value = "";
+            if (titleEl) titleEl.textContent = `#${job.id} • ${job.title}`;
+            if (posterEl) posterEl.textContent = job.postedBy || "-";
+            if (bankNameEl) bankNameEl.textContent = bank.bankName || "-";
+            if (branchEl) branchEl.textContent = bank.branch || "-";
+            if (holderEl) holderEl.textContent = bank.holder || job.postedBy || "-";
+            if (accountEl) accountEl.textContent = bank.accountNumber || "-";
+
+            const fileInp = document.getElementById('payout-slip-input');
+            if (fileInp) fileInp.value = "";
 
             renderSlipPreviewSlot({
                 wrapId: 'payout-slip-preview-wrap',
@@ -5320,199 +5383,235 @@
             );
 
             const modal = document.getElementById('commission-bank-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
             refreshIcons();
         }
 
-        function handleSlipFileSelected(event) {
-            const file = event?.target?.files?.[0];
-            if (!file) return;
-
-            const isAllowedType = (file.type && (file.type.startsWith("image/") || file.type === "application/pdf")) ||
-                /\.(png|jpe?g|webp|gif|pdf)$/i.test(file.name || "");
-            if (!isAllowedType) {
-                showCommissionNotification(
-                    'Unsupported File',
-                    'Please select an image (PNG/JPG) or PDF receipt.',
-                    'Other file types are not allowed.',
-                    null,
-                    null
-                );
-                event.target.value = "";
-                return;
-            }
-
-            const maxBytes = 10 * 1024 * 1024;
-            if (file.size > maxBytes) {
-                showCommissionNotification(
-                    'File Too Large',
-                    'Receipt file must be under 10 MB.',
-                    'Choose a smaller PDF or image file.',
-                    null,
-                    null
-                );
-                event.target.value = "";
-                return;
-            }
-
-            pendingSlipFile = file;
-
-            const reader = new FileReader();
-            reader.onload = () => {
-                pendingSlipDataUrl = String(reader.result || "");
-                renderSlipPreviewSlot({
-                    wrapId: 'payout-slip-preview-wrap',
-                    imgBoxId: 'payout-slip-image-box',
-                    pdfBoxId: 'payout-slip-pdf-box',
-                    imgId: 'payout-slip-preview-img',
-                    pdfNameId: 'payout-slip-pdf-name',
-                    src: pendingSlipDataUrl,
-                    fileName: file.name || "transfer-receipt.pdf"
-                });
-
-                setPaidCheckboxLockState(
-                    'payout-mark-paid-checkbox',
-                    'payout-mark-paid-label',
-                    'payout-mark-paid-text',
-                    'payout-mark-paid-hint',
-                    true,
-                    pendingPayoutPaidChecked
-                );
-                refreshIcons();
-            };
-            reader.readAsDataURL(file);
+        function updateEditAutoJobTitle() {
+            const jt = document.getElementById('edit-job-type')?.value || 'Dialog TV';
+            const sn = document.getElementById('edit-job-nature')?.value || 'New Installation';
+            const title = `${jt} ${sn}`.trim();
+            const preview = document.getElementById('edit-job-auto-title');
+            if (preview) preview.textContent = title;
+            return title;
         }
 
-        function handlePayoutModalPaidToggle(checked) {
-            if (!pendingSlipDataUrl) {
-                pendingPayoutPaidChecked = false;
-                const cb = document.getElementById('payout-mark-paid-checkbox');
-                if (cb) cb.checked = false;
-                return;
+        function openEditJobModal(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job || job.status !== 'PENDING') return;
+            editingJobId = job.id;
+
+            const idEl = document.getElementById('edit-job-modal-id');
+            if (idEl) idEl.textContent = `#${job.id}`;
+
+            const typeSel = document.getElementById('edit-job-type');
+            if (typeSel) {
+                const exists = Array.from(typeSel.options).some(o => o.value === job.jobType);
+                if (!exists && job.jobType) {
+                    const opt = document.createElement('option');
+                    opt.value = job.jobType;
+                    opt.textContent = job.jobType;
+                    typeSel.appendChild(opt);
+                }
+                typeSel.value = job.jobType || 'Dialog TV';
             }
-            pendingPayoutPaidChecked = Boolean(checked);
+
+            const natSel = document.getElementById('edit-job-nature');
+            if (natSel) natSel.value = job.serviceNature || 'New Installation';
+
+            updateEditAutoJobTitle();
+
+            const descInp = document.getElementById('edit-job-desc');
+            if (descInp) descInp.value = (job.desc && job.desc.toLowerCase() !== 'standard service request.') ? job.desc : '';
+
+            const distSel = document.getElementById('edit-job-district');
+            if (distSel) distSel.value = job.district || 'Colombo';
+
+            const townInp = document.getElementById('edit-job-town');
+            if (townInp) townInp.value = job.town || '';
+
+            const phoneInp = document.getElementById('edit-job-cust-phone');
+            if (phoneInp) phoneInp.value = job.custPhone || '';
+
+            const modal = document.getElementById('edit-job-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            refreshIcons();
         }
 
-        function handleDetailModalSlipSelected(event) {
-            const file = event?.target?.files?.[0];
-            if (!file) return;
-
-            const isAllowedType = (file.type && (file.type.startsWith("image/") || file.type === "application/pdf")) ||
-                /\.(png|jpe?g|webp|gif|pdf)$/i.test(file.name || "");
-            if (!isAllowedType) {
-                showCommissionNotification(
-                    'Unsupported File',
-                    'Please select an image (PNG/JPG) or PDF receipt.',
-                    'Other file types are not allowed.',
-                    null,
-                    null
-                );
-                event.target.value = "";
-                return;
+        function closeEditJobModal() {
+            editingJobId = null;
+            const modal = document.getElementById('edit-job-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
-
-            const maxBytes = 10 * 1024 * 1024;
-            if (file.size > maxBytes) {
-                showCommissionNotification(
-                    'File Too Large',
-                    'Receipt file must be under 10 MB.',
-                    'Choose a smaller PDF or image file.',
-                    null,
-                    null
-                );
-                event.target.value = "";
-                return;
-            }
-
-            detailModalSlipFile = file;
-
-            const reader = new FileReader();
-            reader.onload = () => {
-                detailModalSlipDataUrl = String(reader.result || "");
-                renderSlipPreviewSlot({
-                    wrapId: 'modal-detail-slip-preview-wrap',
-                    imgBoxId: 'modal-detail-slip-image-box',
-                    pdfBoxId: 'modal-detail-slip-pdf-box',
-                    imgId: 'modal-detail-slip-preview-img',
-                    pdfNameId: 'modal-detail-slip-pdf-name',
-                    src: detailModalSlipDataUrl,
-                    fileName: file.name || "transfer-receipt.pdf"
-                });
-
-                setPaidCheckboxLockState(
-                    'modal-detail-paid-checkbox',
-                    'modal-detail-paid-label',
-                    'modal-detail-paid-text',
-                    'modal-detail-paid-hint',
-                    true,
-                    detailModalPaidChecked
-                );
-                refreshIcons();
-            };
-            reader.readAsDataURL(file);
         }
 
-        function handleDetailModalPaidToggle(checked) {
-            if (!detailModalSlipDataUrl && !detailModalSlipFile) {
-                detailModalPaidChecked = false;
-                const cb = document.getElementById('modal-detail-paid-checkbox');
-                if (cb) cb.checked = false;
-                return;
-            }
-            detailModalPaidChecked = Boolean(checked);
-        }
+        async function handleSaveEditedJob(e) {
+            e.preventDefault();
+            if (!editingJobId) return;
 
-        async function saveSettlementFromDetailsModal() {
-            if (!activeDetailsModalJobId) return;
-            const job = jobs.find(j => j.id === activeDetailsModalJobId);
-            if (!job) return;
-
-            const hasSlip = Boolean(detailModalSlipDataUrl || detailModalSlipFile || job.commissionSlip);
-            if (!hasSlip) {
-                showCommissionNotification(
-                    'Receipt Required',
-                    'Attach a transfer receipt (Image or PDF) first.',
-                    'Then tick Mark as Paid if settled.',
-                    null,
-                    null
-                );
+            const job = jobs.find(j => j.id === editingJobId);
+            if (!job || job.status !== 'PENDING') {
+                closeEditJobModal();
                 return;
             }
 
-            const savedUrl = (detailModalSlipFile || detailModalSlipDataUrl)
-                ? await uploadSlipToStorageIfAvailable(
-                    detailModalSlipFile || detailModalSlipDataUrl,
-                    job.id,
-                    "receipt"
-                )
-                : job.commissionSlip;
+            const newType = document.getElementById('edit-job-type').value;
+            const newNature = document.getElementById('edit-job-nature').value;
+            const newTitle = `${newType} ${newNature}`.trim();
+            const rawDesc = document.getElementById('edit-job-desc').value.trim();
+            const newDistrict = document.getElementById('edit-job-district').value;
+            const newTown = document.getElementById('edit-job-town').value.trim();
+            const newPhone = document.getElementById('edit-job-cust-phone').value.trim();
 
-            job.commissionSlip = savedUrl || detailModalSlipDataUrl || job.commissionSlip;
-            job.commissionPaid = Boolean(detailModalPaidChecked);
+            job.jobType = newType;
+            job.serviceNature = newNature;
+            job.title = newTitle;
+            job.desc = rawDesc || 'Standard service request.';
+            job.hasCustomDescription = Boolean(rawDesc);
+            job.district = newDistrict;
+            job.town = newTown;
+            job.custPhone = newPhone;
 
-            const targetJobId = job.id;
-            closeCompletedModal();
+            closeEditJobModal();
             renderJobs();
             renderMyPostedJobs();
-
             showCommissionNotification(
-                job.commissionPaid ? 'Receipt Saved & Paid' : 'Receipt Saved',
+                'Job Updated',
                 `#${job.id} • ${job.title}`,
-                job.commissionPaid ? 'Commission marked as Paid' : 'Transfer receipt saved',
+                `Updated in ${job.town}, ${job.district}`,
                 null,
                 null
             );
 
             if (supabaseClient) {
                 try {
-                    const dbRow = toDbJob(job);
-                    await supabaseClient
+                    const { error } = await supabaseClient
                         .from("jobs")
-                        .update({ poster_bank: dbRow.poster_bank })
-                        .eq("id", targetJobId);
+                        .update({
+                            job_type: job.jobType,
+                            service_nature: job.serviceNature,
+                            title: job.title,
+                            description: job.desc,
+                            district: job.district,
+                            town: job.town,
+                            cust_phone: job.custPhone
+                        })
+                        .eq("id", job.id);
+                    if (error) console.warn("Supabase edit job update error:", error.message);
                 } catch (err) {
-                    console.warn("Supabase settlement update warning:", err);
+                    console.warn("Supabase edit job request failed:", err);
+                }
+            }
+        }
+
+        function openDeleteJobReasonModal() {
+            if (!editingJobId) return;
+            const job = jobs.find(j => j.id === editingJobId);
+            if (!job) return;
+
+            const titleEl = document.getElementById('delete-job-modal-title');
+            const reasonInp = document.getElementById('delete-job-reason-input');
+            const errEl = document.getElementById('delete-job-error-msg');
+            if (titleEl) titleEl.textContent = `Delete #${job.id} (${job.title})`;
+            if (reasonInp) reasonInp.value = '';
+            if (errEl) errEl.classList.add('hidden');
+
+            const modal = document.getElementById('delete-job-reason-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            refreshIcons();
+            setTimeout(() => reasonInp && reasonInp.focus(), 50);
+        }
+
+        function closeDeleteJobReasonModal() {
+            const modal = document.getElementById('delete-job-reason-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        async function confirmDeletePendingJob(e) {
+            e.preventDefault();
+            if (!editingJobId) return;
+
+            const reasonInp = document.getElementById('delete-job-reason-input');
+            const errEl = document.getElementById('delete-job-error-msg');
+            const reason = (reasonInp ? reasonInp.value : '').trim();
+
+            if (!reason) {
+                if (errEl) errEl.classList.remove('hidden');
+                if (reasonInp) reasonInp.focus();
+                return;
+            }
+            if (errEl) errEl.classList.add('hidden');
+
+            const job = jobs.find(j => j.id === editingJobId);
+            if (!job) {
+                closeDeleteJobReasonModal();
+                closeEditJobModal();
+                return;
+            }
+
+            const deletedAt = new Date().toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            const deletedByName = currentUser.name || job.postedBy || 'Technician';
+
+            job.status = 'DELETED';
+            job.deletedReason = reason;
+            job.deletedBy = deletedByName;
+            job.deletedDate = deletedAt;
+            job.schedule = `Deleted: ${reason}`;
+
+            closeDeleteJobReasonModal();
+            closeEditJobModal();
+            renderJobs();
+            renderMyPostedJobs();
+            showCommissionNotification(
+                'Job Deleted',
+                `#${job.id} • ${job.title}`,
+                `Reported to Admin • Marked DELETED`,
+                null,
+                null
+            );
+
+            pushNotificationEvent({
+                type: "JOB_DELETED",
+                tag: "Job Deleted (Admin Report)",
+                title: `#${job.id} (${job.title}) deleted by ${deletedByName}`,
+                message: `Reason: ${reason}`,
+                jobId: job.id,
+                actor: deletedByName,
+                recipients: [job.postedBy, "Nethum Induwara"].filter(Boolean)
+            });
+
+            if (supabaseClient) {
+                try {
+                    const dbRow = toDbJob(job);
+                    const { error } = await supabaseClient
+                        .from("jobs")
+                        .update({
+                            status: "DELETED",
+                            schedule: job.schedule,
+                            poster_bank: dbRow.poster_bank
+                        })
+                        .eq("id", job.id);
+                    if (error) console.warn("Supabase delete job update error:", error.message);
+                } catch (err) {
+                    console.warn("Supabase delete job request failed:", err);
                 }
             }
         }
@@ -6067,17 +6166,11 @@
                     jobs = orderedRows
                         .map((row, index) => fromDbJob(row, index + 1))
                         .reverse();
-                    renderJobs();
-                    renderMyPostedJobs();
                 } else {
-                    const seedRows = jobs.map(toDbJob);
-                    const { error: seedError } = await supabaseClient
-                        .from("jobs")
-                        .upsert(seedRows, { onConflict: "id" });
-                    if (seedError) {
-                        console.warn("Supabase seed warning:", seedError.message);
-                    }
+                    jobs = [];
                 }
+                renderJobs();
+                renderMyPostedJobs();
             } catch (err) {
                 console.warn("Supabase sync exception:", err);
             }
@@ -7345,9 +7438,18 @@
 
             const shareUrl = `${WHATSAPP_GROUP_INVITE_URL}${WHATSAPP_GROUP_INVITE_URL.includes('?') ? '&' : '?'}text=${encodeURIComponent(formattedMessage)}`;
             try {
-                window.location.href = shareUrl;
+                const openedWin = window.open(shareUrl, "_blank", "noopener,noreferrer");
+                if (!openedWin) {
+                    showCommissionNotification(
+                        'WhatsApp Ready',
+                        'Dispatch message copied',
+                        'Open WhatsApp group & paste to share',
+                        null,
+                        null
+                    );
+                }
             } catch (err) {
-                console.warn("WhatsApp redirect warning:", err);
+                console.warn("WhatsApp open warning:", err);
             }
         }
 
@@ -7730,13 +7832,11 @@
                     .join('');
             }
 
-            const filterDistrictList = document.getElementById('filter-district-list');
-            if (filterDistrictList) {
-                filterDistrictList.innerHTML = SRI_LANKA_DISTRICTS.map(d => `
-                    <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer py-1">
-                        <input type="checkbox" value="${d}" onchange="toggleMultiFilter('district', this.value)" class="filter-cb-district rounded text-[#007AFF] w-4 h-4"> ${d}
-                    </label>
-                `).join('');
+            const editJobDistrictSelect = document.getElementById('edit-job-district');
+            if (editJobDistrictSelect) {
+                editJobDistrictSelect.innerHTML = SRI_LANKA_DISTRICTS
+                    .map(d => `<option value="${d}">${d}</option>`)
+                    .join('');
             }
         }
 
@@ -7827,6 +7927,9 @@
         syncJobsWithSupabase();
         syncProfilesWithSupabase();
         subscribeToSupabaseRealtime();
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            syncWebPushSubscriptionToSupabase();
+        }
     </script>
 </body>
 </html>
