@@ -7930,6 +7930,21 @@
         if (typeof Notification !== "undefined" && Notification.permission === "granted") {
             syncWebPushSubscriptionToSupabase();
         }
+        function handleAppResume() {
+    if (!isAuthenticatedSession) return;
+    syncJobsWithSupabase();
+    syncProfilesWithSupabase();
+    subscribeToSupabaseRealtime();
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        handleAppResume();
+    }
+});
+
+window.addEventListener("focus", handleAppResume);
+window.addEventListener("online", handleAppResume);
     </script>
 </body>
 </html>
