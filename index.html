@@ -58,6 +58,18 @@
             transform: scale(0.95);
         }
 
+        .apple-btn:focus,
+        .apple-btn:focus-visible,
+        button:focus,
+        button:focus-visible,
+        a:focus,
+        a:focus-visible,
+        [role="button"]:focus,
+        [role="button"]:focus-visible {
+            outline: none !important;
+            box-shadow: none;
+        }
+
         /* Frosted Glass Sticky Header (Apple Vibrancy) */
         .apple-glass {
             background: rgba(242, 242, 247, 0.78);
@@ -314,7 +326,7 @@
             transform: scale(0.92);
         }
 
-        /* Floating Round Admin Button */
+        /* Detached Floating Round Admin Button */
         .admin-floating-fab {
             background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
             color: #FFFFFF;
@@ -357,35 +369,478 @@
             transform: scale(0.92);
         }
 
+        /* Dedicated vertical floating dock for Admin, Theme Switcher & T-Map */
+        .floating-utility-dock {
+            position: fixed;
+            right: 1.25rem;
+            bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.7rem;
+            pointer-events: none;
+        }
+
+        @media (min-width: 768px) {
+            .floating-utility-dock {
+                right: 1.75rem;
+                bottom: 1.75rem;
+            }
+        }
+
+        .floating-utility-dock > * {
+            pointer-events: auto;
+            flex-shrink: 0;
+        }
+
+        /* Vertical Pill-Shaped Light/Dark Dual-Circle Switcher (Apple UI) */
+        .theme-capsule-fab {
+            position: relative;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: saturate(200%) blur(28px);
+            -webkit-backdrop-filter: saturate(200%) blur(28px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 9999px;
+            padding: 5px;
+            box-shadow:
+                0 16px 34px -10px rgba(15, 23, 42, 0.24),
+                0 4px 12px -2px rgba(15, 23, 42, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            outline: none !important;
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background-color 0.32s ease,
+                        border-color 0.32s ease,
+                        box-shadow 0.32s ease;
+        }
+
+        .theme-capsule-fab::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            right: 5px;
+            top: 5px;
+            height: 44px;
+            border-radius: 9999px;
+            background: #FFFFFF;
+            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+            transition: transform 0.42s cubic-bezier(0.34, 1.48, 0.64, 1),
+                        background-color 0.32s ease,
+                        box-shadow 0.32s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .theme-capsule-fab.is-dark::before {
+            transform: translateY(48px);
+            background: linear-gradient(180deg, #3A3A3C 0%, #1C1C1E 100%);
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .theme-circle-btn {
+            position: relative;
+            z-index: 1;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(60, 60, 67, 0.65);
+            background: transparent;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        color 0.25s ease;
+        }
+
+        .theme-circle-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .theme-circle-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-circle-btn:active {
+            transform: scale(0.92);
+        }
+
+        .theme-circle-btn.is-active-light {
+            background: transparent;
+            color: #FF9F0A;
+            box-shadow: none !important;
+        }
+
+        .theme-circle-btn.is-active-dark {
+            background: transparent;
+            color: #64D2FF;
+            box-shadow: none !important;
+        }
+
+        /* Dark Mode Tokens & Overrides (Scoping cleanly under html.dark-mode) */
+        html.dark-mode body {
+            background-color: #000000;
+            color: #F5F5F7;
+        }
+
+        html.dark-mode .apple-glass {
+            background: rgba(18, 18, 22, 0.8);
+            border-bottom-color: rgba(255, 255, 255, 0.09);
+        }
+
+        html.dark-mode .apple-card {
+            background: #1C1C1E;
+            color: #F5F5F7;
+            box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+
+        html.dark-mode .apple-card:hover {
+            box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        html.dark-mode .apple-auth-shell {
+            background: linear-gradient(180deg, rgba(28, 28, 30, 0.96) 0%, rgba(20, 20, 23, 0.96) 100%);
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        html.dark-mode .apple-auth-group,
+        html.dark-mode .segmented-bg,
+        html.dark-mode .apple-input {
+            background: #2C2C2E;
+            color: #F5F5F7;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        html.dark-mode .apple-auth-input {
+            background-color: #1C1C1E;
+            color: #F5F5F7;
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        html.dark-mode .segmented-btn.active {
+            background: #3A3A3C;
+            color: #64D2FF;
+        }
+
+        html.dark-mode .option-pill {
+            background-color: #2C2C2E;
+            color: #F5F5F7;
+        }
+
+        html.dark-mode .option-pill:hover {
+            background-color: #3A3A3C;
+        }
+
+        html.dark-mode .option-pill.selected {
+            background-color: rgba(10, 132, 255, 0.22);
+            border-color: #0A84FF;
+            color: #64D2FF;
+        }
+
+        html.dark-mode .mobile-bottom-bar {
+            background: rgba(22, 22, 24, 0.88);
+            border-top-color: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+        }
+
+        html.dark-mode .mobile-fab-btn {
+            box-shadow: 0 10px 24px -4px rgba(10, 132, 255, 0.55), 0 0 0 5px rgba(0, 0, 0, 0.95);
+        }
+
+        html.dark-mode .dynamic-island-search:not(.is-notifying) {
+            background: rgba(28, 28, 30, 0.88);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        html.dark-mode .dynamic-island-input {
+            color: #F5F5F7;
+        }
+
+        html.dark-mode .dynamic-island-input::placeholder {
+            color: #98989F;
+        }
+
+        html.dark-mode .theme-capsule-fab {
+            background: rgba(28, 28, 30, 0.78);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 18px 36px -8px rgba(0, 0, 0, 0.72),
+                0 4px 12px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        html.dark-mode .theme-circle-btn {
+            color: rgba(235, 235, 245, 0.48);
+        }
+
+        html.dark-mode .theme-circle-btn.is-active-dark {
+            color: #64D2FF;
+        }
+
+        /* Replace bright ID Card & active bucket tile colors in Dark Mode */
+        html.dark-mode #tech-id-card {
+            background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 52%, #0891B2 100%) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 18px 36px -10px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+
+        html.dark-mode #tile-pending.bg-gradient-to-br,
+        html.dark-mode #tile-pending.text-white {
+            background: linear-gradient(135deg, #D97706 0%, #EA580C 100%) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 14px 28px -8px rgba(234, 88, 12, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+
+        html.dark-mode #tile-assigned.bg-gradient-to-br,
+        html.dark-mode #tile-assigned.text-white {
+            background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 14px 28px -8px rgba(14, 165, 233, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+
+        html.dark-mode #tile-completed.bg-gradient-to-br,
+        html.dark-mode #tile-completed.text-white {
+            background: linear-gradient(135deg, #059669 0%, #0D9488 100%) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 14px 28px -8px rgba(13, 148, 136, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+
+        html.dark-mode #tile-my-posted.bg-gradient-to-br,
+        html.dark-mode #tile-my-posted.text-white {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 14px 28px -8px rgba(139, 92, 246, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+
+        /* Light Mode soft filled completed job cards (outline-free) */
+        html:not(.dark-mode) .completed-card-unpaid {
+            background: linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 100%) !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: 0 6px 20px -4px rgba(225, 29, 72, 0.14), 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+        }
+
+        html:not(.dark-mode) .completed-card-paid {
+            background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%) !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: 0 6px 20px -4px rgba(5, 150, 105, 0.13), 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+        }
+
+        /* Borderless Light Mode surfaces */
+        html:not(.dark-mode) .apple-card,
+        html:not(.dark-mode) .apple-auth-shell,
+        html:not(.dark-mode) .apple-auth-group,
+        html:not(.dark-mode) .apple-input,
+        html:not(.dark-mode) .option-pill,
+        html:not(.dark-mode) #multi-filter-bar button,
+        html:not(.dark-mode) #multi-filter-bar [id^="dd-"] {
+            border: none !important;
+            outline: none !important;
+        }
+
+        /* Dark Mode soft filled completed job cards (outline-free) */
+        html.dark-mode .completed-card-unpaid {
+            background: linear-gradient(180deg, rgba(159, 18, 57, 0.34) 0%, rgba(127, 29, 29, 0.32) 100%) !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        html.dark-mode .completed-card-paid {
+            background: linear-gradient(180deg, rgba(6, 95, 70, 0.34) 0%, rgba(17, 94, 89, 0.32) 100%) !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        /* Fix remaining white / light-surface bugs in Dark Mode */
+        html.dark-mode .bg-white,
+        html.dark-mode .bg-white\/95,
+        html.dark-mode .bg-white\/90,
+        html.dark-mode .bg-white\/85,
+        html.dark-mode .bg-white\/80,
+        html.dark-mode .bg-white\/70 {
+            background-color: #1C1C1E !important;
+            color: #F5F5F7 !important;
+        }
+
+        html.dark-mode .bg-\[\#F2F2F7\],
+        html.dark-mode .bg-\[\#F2F2F7\]\/60,
+        html.dark-mode .bg-slate-50,
+        html.dark-mode .bg-slate-100,
+        html.dark-mode .bg-slate-200\/80,
+        html.dark-mode .bg-slate-200\/90 {
+            background-color: #2C2C2E !important;
+            color: #E5E5EA !important;
+        }
+
+        html.dark-mode .bg-blue-50,
+        html.dark-mode .bg-blue-50\/70,
+        html.dark-mode .bg-blue-50\/75,
+        html.dark-mode .bg-blue-50\/80,
+        html.dark-mode .bg-blue-50\/85,
+        html.dark-mode .bg-blue-50\/90 {
+            background-color: rgba(10, 132, 255, 0.16) !important;
+            color: #7DD3FC !important;
+        }
+
+        html.dark-mode .bg-emerald-50,
+        html.dark-mode .bg-emerald-50\/80,
+        html.dark-mode .bg-emerald-100,
+        html.dark-mode .bg-emerald-100\/80 {
+            background-color: rgba(16, 185, 129, 0.18) !important;
+            color: #6EE7B7 !important;
+        }
+
+        html.dark-mode .bg-amber-50,
+        html.dark-mode .bg-amber-50\/80,
+        html.dark-mode .bg-amber-100 {
+            background-color: rgba(245, 158, 11, 0.18) !important;
+            color: #FCD34D !important;
+        }
+
+        html.dark-mode .bg-indigo-50,
+        html.dark-mode .bg-indigo-50\/85,
+        html.dark-mode .bg-indigo-100 {
+            background-color: rgba(129, 140, 248, 0.18) !important;
+            color: #C7D2FE !important;
+        }
+
+        html.dark-mode .bg-red-50,
+        html.dark-mode .bg-red-50\/20,
+        html.dark-mode .bg-red-50\/40,
+        html.dark-mode .bg-red-50\/90,
+        html.dark-mode .bg-red-100 {
+            background-color: rgba(239, 68, 68, 0.18) !important;
+            color: #FCA5A5 !important;
+        }
+
+        html.dark-mode .text-slate-900,
+        html.dark-mode .text-slate-800 {
+            color: #F5F5F7 !important;
+        }
+
+        html.dark-mode .text-slate-700,
+        html.dark-mode .text-slate-600 {
+            color: #C7C7CC !important;
+        }
+
+        html.dark-mode .text-slate-500,
+        html.dark-mode .text-slate-400 {
+            color: #98989F !important;
+        }
+
+        html.dark-mode input,
+        html.dark-mode select,
+        html.dark-mode textarea {
+            color-scheme: dark;
+        }
+
+        html.dark-mode .border-slate-100,
+        html.dark-mode .border-slate-200,
+        html.dark-mode .border-slate-200\/50,
+        html.dark-mode .border-slate-200\/70,
+        html.dark-mode .border-slate-200\/80,
+        html.dark-mode .border-amber-200\/80,
+        html.dark-mode .border-blue-200,
+        html.dark-mode .border-red-200\/80 {
+            border-color: transparent !important;
+        }
+
+        html.dark-mode .bg-\[\#F2F2F7\],
+        html.dark-mode .bg-slate-50,
+        html.dark-mode .bg-slate-100 {
+            background-color: #2C2C2E !important;
+            color: #E5E5EA !important;
+        }
+
+        html.dark-mode .text-slate-900,
+        html.dark-mode .text-slate-800 {
+            color: #F5F5F7 !important;
+        }
+
+        html.dark-mode .text-slate-700,
+        html.dark-mode .text-slate-600 {
+            color: #C7C7CC !important;
+        }
+
+        html.dark-mode .text-slate-500,
+        html.dark-mode .text-slate-400 {
+            color: #98989F !important;
+        }
+
+        html.dark-mode .border-slate-100,
+        html.dark-mode .border-slate-200,
+        html.dark-mode .border-slate-200\/50,
+        html.dark-mode .border-slate-200\/70 {
+            border-color: transparent !important;
+        }
+
         /* Apple iOS Login Sheet & Grouped Section Styling */
         .apple-auth-shell {
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 250, 252, 0.94) 100%);
             backdrop-filter: saturate(180%) blur(28px);
             -webkit-backdrop-filter: saturate(180%) blur(28px);
-            border: 1px solid rgba(255, 255, 255, 0.75);
+            border: none;
             border-radius: 28px;
             box-shadow: 0 26px 64px -10px rgba(15, 23, 42, 0.18), 0 8px 20px -4px rgba(0, 0, 0, 0.06);
         }
 
         .apple-auth-group {
             background: #F2F2F7;
-            border-radius: 18px;
-            padding: 14px;
-            border: 1px solid rgba(15, 23, 42, 0.04);
+            border-radius: 20px;
+            padding: 16px;
+            border: none;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
         }
 
         .apple-auth-input {
             background-color: #FFFFFF;
-            border: 1.5px solid rgba(15, 23, 42, 0.06);
-            border-radius: 12px;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            border: none !important;
+            outline: none !important;
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(15, 23, 42, 0.04);
             transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         .apple-auth-input:focus {
-            border-color: #007AFF;
-            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.14);
-            outline: none;
+            background-color: #FFFFFF;
+            border: none !important;
+            box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.18), 0 4px 12px rgba(0, 122, 255, 0.08);
+            outline: none !important;
+        }
+
+        html.dark-mode .apple-auth-shell {
+            background: linear-gradient(180deg, rgba(28, 28, 30, 0.96) 0%, rgba(20, 20, 23, 0.96) 100%);
+            border: none;
+            box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        html.dark-mode .apple-auth-group {
+            background: #2C2C2E;
+            border: none;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        html.dark-mode .apple-auth-input {
+            background-color: #1C1C1E;
+            color: #F5F5F7;
+            border: none !important;
+            outline: none !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        html.dark-mode .apple-auth-input:focus {
+            background-color: #1C1C1E;
+            border: none !important;
+            outline: none !important;
+            box-shadow: 0 0 0 3.5px rgba(10, 132, 255, 0.28), 0 6px 16px rgba(0, 0, 0, 0.45);
         }
 
         .auth-credit-link {
@@ -1543,29 +1998,70 @@
         </div>
     </nav>
 
-    <!-- Detached Floating Round Admin Button -->
-    <button
-        type="button"
-        onclick="switchView('admin')"
-        id="floating-admin-btn"
-        aria-label="Admin Panel"
-        title="Admin Panel"
-        class="hidden fixed right-5 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:right-7 md:bottom-7 z-40 w-12 h-12 md:w-13 md:h-13 rounded-full admin-floating-fab items-center justify-center cursor-pointer"
-    >
-        <i data-lucide="shield-check" class="w-5 h-5 md:w-6 md:h-6"></i>
-    </button>
+    <!-- Detached Floating Utility Dock (Admin, Theme Switcher & T-Map) -->
+    <div id="floating-utility-dock" class="floating-utility-dock" aria-label="Quick Utility Controls">
+        <button
+            type="button"
+            onclick="switchView('admin')"
+            id="floating-admin-btn"
+            aria-label="Admin Panel"
+            title="Admin Panel"
+            class="hidden w-12 h-12 md:w-13 md:h-13 rounded-full admin-floating-fab items-center justify-center cursor-pointer"
+        >
+            <i data-lucide="shield-check" class="w-5 h-5 md:w-6 md:h-6"></i>
+        </button>
 
-    <!-- Detached Floating Blue T-Map Shortcut Button -->
-    <button
-        type="button"
-        onclick="openTMapShortcut()"
-        id="floating-tmap-btn"
-        aria-label="Open T-Map"
-        title="Open T-Map"
-        class="hidden fixed right-5 bottom-[calc(8.35rem+env(safe-area-inset-bottom,0px))] md:right-7 md:bottom-[5.75rem] z-40 w-12 h-12 md:w-13 md:h-13 rounded-full tmap-floating-fab items-center justify-center cursor-pointer px-1 text-center leading-[1.02] tracking-tight font-extrabold select-none"
-    >
-        <span class="text-[9.5px] md:text-[10.5px] text-white">T-Map</span>
-    </button>
+        <div
+            id="floating-theme-capsule"
+            role="group"
+            aria-label="Light and Dark Mode Switcher"
+            class="hidden theme-capsule-fab flex-col items-center gap-1"
+        >
+            <button
+                type="button"
+                id="theme-light-btn"
+                onclick="setThemeMode('light')"
+                aria-label="Light Mode"
+                title="Light Mode"
+                class="theme-circle-btn is-active-light cursor-pointer"
+            >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <rect x="10.75" y="1.5" width="2.5" height="4" rx="1.25"></rect>
+                    <rect x="10.75" y="18.5" width="2.5" height="4" rx="1.25"></rect>
+                    <rect x="1.5" y="10.75" width="4" height="2.5" rx="1.25"></rect>
+                    <rect x="18.5" y="10.75" width="4" height="2.5" rx="1.25"></rect>
+                    <rect x="4.05" y="4.05" width="2.5" height="4" rx="1.25" transform="rotate(-45 5.3 6.05)"></rect>
+                    <rect x="17.45" y="15.95" width="2.5" height="4" rx="1.25" transform="rotate(-45 18.7 17.95)"></rect>
+                    <rect x="15.95" y="4.05" width="2.5" height="4" rx="1.25" transform="rotate(45 17.2 6.05)"></rect>
+                    <rect x="4.05" y="15.95" width="2.5" height="4" rx="1.25" transform="rotate(45 5.3 17.95)"></rect>
+                </svg>
+            </button>
+            <button
+                type="button"
+                id="theme-dark-btn"
+                onclick="setThemeMode('dark')"
+                aria-label="Dark Mode"
+                title="Dark Mode"
+                class="theme-circle-btn cursor-pointer"
+            >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646a.75.75 0 0 0-.96-.96A9.75 9.75 0 1 0 21.314 16.314a.75.75 0 0 0-.96-.96Z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <button
+            type="button"
+            onclick="openTMapShortcut()"
+            id="floating-tmap-btn"
+            aria-label="Open T-Map"
+            title="Open T-Map"
+            class="hidden w-12 h-12 md:w-13 md:h-13 rounded-full tmap-floating-fab items-center justify-center cursor-pointer px-1 text-center leading-[1.02] tracking-tight font-extrabold select-none"
+        >
+            <span class="text-[9.5px] md:text-[10.5px] text-white">T-Map</span>
+        </button>
+    </div>
 
     <!-- Other Job Types Popup Modal -->
     <div id="other-job-type-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
@@ -2231,18 +2727,79 @@
         }
 
         function updateAdminVisibilityUI() {
+            const dock = document.getElementById('floating-utility-dock');
             const fab = document.getElementById('floating-admin-btn');
+            const themeCapsule = document.getElementById('floating-theme-capsule');
             const tmapFab = document.getElementById('floating-tmap-btn');
             const showAdmin = isAuthenticatedSession && !isAccountPendingApproval() && isAdminUser();
+            const showUtilities = isAuthenticatedSession && !isAccountPendingApproval();
+
+            if (dock) {
+                dock.classList.toggle('hidden', !showUtilities);
+            }
             if (fab) {
                 fab.classList.toggle('hidden', !showAdmin);
                 fab.classList.toggle('flex', showAdmin);
             }
-            if (tmapFab) {
-                const showTmap = isAuthenticatedSession && !isAccountPendingApproval();
-                tmapFab.classList.toggle('hidden', !showTmap);
-                tmapFab.classList.toggle('flex', showTmap);
+            if (themeCapsule) {
+                themeCapsule.classList.toggle('hidden', !showUtilities);
+                themeCapsule.classList.toggle('flex', showUtilities);
             }
+            if (tmapFab) {
+                tmapFab.classList.toggle('hidden', !showUtilities);
+                tmapFab.classList.toggle('flex', showUtilities);
+            }
+        }
+
+        const THEME_STORAGE_KEY = "SLSAT_THEME_MODE_V1";
+
+        function applyThemeMode(mode) {
+            const isDark = mode === 'dark';
+            document.documentElement.classList.toggle('dark-mode', isDark);
+
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.setAttribute('content', isDark ? '#000000' : '#0f172a');
+            }
+
+            const capsule = document.getElementById('floating-theme-capsule');
+            const lightBtn = document.getElementById('theme-light-btn');
+            const darkBtn = document.getElementById('theme-dark-btn');
+            if (capsule) {
+                capsule.classList.toggle('is-dark', isDark);
+            }
+            if (lightBtn) {
+                lightBtn.classList.toggle('is-active-light', !isDark);
+            }
+            if (darkBtn) {
+                darkBtn.classList.toggle('is-active-dark', isDark);
+            }
+        }
+
+        function setThemeMode(mode) {
+            const normalized = mode === 'dark' ? 'dark' : 'light';
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, normalized);
+            } catch (err) {
+                console.warn("Theme storage warning:", err);
+            }
+            applyThemeMode(normalized);
+            refreshIcons();
+        }
+
+        function initThemeMode() {
+            let saved = null;
+            try {
+                saved = localStorage.getItem(THEME_STORAGE_KEY);
+            } catch (err) {
+                saved = null;
+            }
+            if (saved === 'dark' || saved === 'light') {
+                applyThemeMode(saved);
+                return;
+            }
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyThemeMode(prefersDark ? 'dark' : 'light');
         }
 
         function openTMapShortcut() {
@@ -3851,7 +4408,7 @@
                     const highPriorityTag = isUnpaid ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 inline-flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i> High Priority</span>` : '';
 
                     return `
-                    <div onclick="openCompletedModal('${job.id}')" role="button" tabindex="0" class="apple-card px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer animate-apple-in hover:ring-2 hover:ring-[#007AFF]/40 ${isUnpaid ? 'ring-2 ring-red-400/70 bg-red-50/20 border-l-4 border-red-500' : ''}" style="animation-delay: ${idx * 40}ms">
+                    <div onclick="openCompletedModal('${job.id}')" role="button" tabindex="0" class="apple-card px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer animate-apple-in hover:ring-2 hover:ring-[#007AFF]/40 ${isUnpaid ? 'completed-card-unpaid' : 'completed-card-paid'}" style="animation-delay: ${idx * 40}ms">
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${job.jobType}</span><span class="text-[11px] font-bold text-slate-400">#${job.id}</span>${highPriorityTag}${paidBadge}</div>
                             <h4 class="text-sm font-bold text-slate-900 truncate">${job.title}</h4>
@@ -5774,6 +6331,7 @@
         }
 
         initStartupSplash();
+        initThemeMode();
         populateSriLankaDistricts();
         const initialCachedUser = loadPersistedSession();
         if (initialCachedUser) {
