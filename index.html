@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="SL-SAT Jobs">
-
+    <link rel="apple-touch-icon" href="./icon-513.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SL-SAT Jobs | Technician Job Exchange</title>
@@ -622,6 +622,10 @@
 
             <!-- Login / Profile Pill Button -->
             <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="triggerPwaInstallPrompt()" id="pwa-install-btn" class="hidden apple-btn px-3 py-2 bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs sm:text-sm font-bold shadow-sm items-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Install App</span>
+                </button>
                 <button type="button" onclick="handleHeaderAuthAction()" id="header-auth-btn" class="apple-btn px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5">
                     <i data-lucide="log-in" class="w-4 h-4 text-[#007AFF]"></i>
                     <span id="header-auth-label">Sign In</span>
@@ -1342,7 +1346,12 @@
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
-                            <input type="password" id="login-password" placeholder="Enter your password" required class="apple-auth-input w-full px-4 py-3 text-sm font-medium text-slate-900">
+                            <div class="relative flex items-center">
+                                <input type="password" id="login-password" placeholder="Enter your password" required class="apple-auth-input w-full pl-4 pr-11 py-3 text-sm font-medium text-slate-900">
+                                <button type="button" onclick="togglePasswordVisibility('login-password', 'login-password-eye')" aria-label="Toggle password visibility" class="absolute right-2.5 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
+                                    <i id="login-password-eye" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -1387,7 +1396,12 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password (Min 6 chars) *</label>
-                                <input type="password" id="reg-password" minlength="6" placeholder="Min 6 characters" required class="apple-auth-input w-full px-3.5 py-2.5 text-sm font-medium text-slate-900">
+                                <div class="relative flex items-center">
+                                    <input type="password" id="reg-password" minlength="6" placeholder="Min 6 characters" required class="apple-auth-input w-full pl-3.5 pr-10 py-2.5 text-sm font-medium text-slate-900">
+                                    <button type="button" onclick="togglePasswordVisibility('reg-password', 'reg-password-eye')" aria-label="Toggle password visibility" class="absolute right-2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
+                                        <i id="reg-password-eye" data-lucide="eye" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1443,6 +1457,7 @@
                                     <option value="Hatton National Bank (HNB)">Hatton National Bank (HNB)</option>
                                     <option value="NDB Bank">NDB Bank</option>
                                     <option value="Nations Trust Bank (NTB)">Nations Trust Bank (NTB)</option>
+                                    <option value="Dialog Finance PLC">Dialog Finance PLC</option>
                                 </select>
                             </div>
                             <div>
@@ -1823,7 +1838,7 @@
                 <div class="space-y-3 bg-blue-50/70 p-4 rounded-2xl w-full min-w-0">
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Edit Commission Payout Bank Details</span>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
-                        <div class="min-w-0"><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Bank Name *</label><select id="edit-profile-bank-name" required class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-3.5 py-2.5 text-xs font-semibold text-slate-900 shadow-xs"><option value="Commercial Bank">Commercial Bank</option><option value="Sampath Bank">Sampath Bank</option><option value="Bank of Ceylon (BOC)">Bank of Ceylon (BOC)</option><option value="People's Bank">People's Bank</option><option value="National Savings Bank (NSB)">National Savings Bank (NSB)</option><option value="Hatton National Bank (HNB)">Hatton National Bank (HNB)</option><option value="NDB Bank">NDB Bank</option><option value="Nations Trust Bank (NTB)">Nations Trust Bank (NTB)</option></select></div>
+                        <div class="min-w-0"><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Bank Name *</label><select id="edit-profile-bank-name" required class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-3.5 py-2.5 text-xs font-semibold text-slate-900 shadow-xs"><option value="Commercial Bank">Commercial Bank</option><option value="Sampath Bank">Sampath Bank</option><option value="Bank of Ceylon (BOC)">Bank of Ceylon (BOC)</option><option value="People's Bank">People's Bank</option><option value="National Savings Bank (NSB)">National Savings Bank (NSB)</option><option value="Hatton National Bank (HNB)">Hatton National Bank (HNB)</option><option value="NDB Bank">NDB Bank</option><option value="Nations Trust Bank (NTB)">Nations Trust Bank (NTB)</option><option value="Dialog Finance PLC">Dialog Finance PLC</option></select></div>
                         <div class="min-w-0"><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Branch Name *</label><input type="text" id="edit-profile-bank-branch" required class="apple-input bg-white border border-slate-200 focus:border-[#007AFF] block w-full min-w-0 px-3.5 py-2.5 text-xs font-semibold text-slate-900 shadow-xs"></div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
@@ -2182,6 +2197,94 @@
         let isAuthenticatedSession = false;
         const SESSION_STORAGE_KEY = "SLSAT_SAVED_SESSION_V1";
 
+        const ADMIN_EMAIL = "nethum.induwara@gmail.com";
+        const WEB_PUSH_VAPID_PUBLIC_KEY = "";
+
+        function isAdminUser() {
+            if (!isAuthenticatedSession || !currentUser) return false;
+            const emailNorm = (currentUser.email || "").trim().toLowerCase();
+            const usernameNorm = (currentUser.username || "").trim().toLowerCase().replace(/^@+/, '');
+            const roleNorm = (currentUser.role || "").trim().toLowerCase();
+            return (
+                emailNorm === ADMIN_EMAIL ||
+                usernameNorm === "nethum_induwara" ||
+                usernameNorm === "admin" ||
+                roleNorm === "admin"
+            );
+        }
+
+        function hasAdminAccess() {
+            return isAdminUser() && String(currentUser?.status || "").toLowerCase() === "approved";
+        }
+
+        function isAccountPendingApproval() {
+            if (!isAuthenticatedSession || !currentUser) return false;
+            if (isAdminUser()) return false;
+            const st = String(currentUser.status || "").trim().toLowerCase();
+            return st === "pending" || st === "rejected" || st === "suspended" || st === "kicked" || st === "logged_out";
+        }
+
+        function isTechnicianApproved() {
+            if (!isAuthenticatedSession || !currentUser) return false;
+            if (isAdminUser()) return true;
+            return String(currentUser.status || "").trim().toLowerCase() === "approved";
+        }
+
+        function updateAdminVisibilityUI() {
+            const fab = document.getElementById('floating-admin-btn');
+            const tmapFab = document.getElementById('floating-tmap-btn');
+            const showAdmin = isAuthenticatedSession && !isAccountPendingApproval() && isAdminUser();
+            if (fab) {
+                fab.classList.toggle('hidden', !showAdmin);
+                fab.classList.toggle('flex', showAdmin);
+            }
+            if (tmapFab) {
+                const showTmap = isAuthenticatedSession && !isAccountPendingApproval();
+                tmapFab.classList.toggle('hidden', !showTmap);
+                tmapFab.classList.toggle('flex', showTmap);
+            }
+        }
+
+        function openTMapShortcut() {
+            window.open("https://maps.google.com/?q=Sri+Lanka", "_blank", "noopener,noreferrer");
+        }
+
+        function sendDevicePushNotification({ title, body, jobId = null, kind = 'UPDATE', skipTone = false } = {}) {
+            if (!skipTone) {
+                playNotificationTone(kind);
+            }
+            const now = Date.now();
+            if (now - lastSystemNotifTimestamp < 900) return;
+            lastSystemNotifTimestamp = now;
+
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            const safeTitle = title || "SL-SAT Jobs Alert";
+            const safeBody = body || "New dispatch update available.";
+
+            try {
+                if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.ready.then((reg) => {
+                        reg?.showNotification?.(safeTitle, {
+                            body: safeBody,
+                            icon: "./icon-513.png",
+                            badge: "./icon-513.png",
+                            tag: jobId ? `slsat-job-${jobId}` : "slsat-dispatch",
+                            renotify: true,
+                            data: { url: "./", jobId }
+                        }).catch(() => {});
+                    }).catch(() => {});
+                    return;
+                }
+                new Notification(safeTitle, {
+                    body: safeBody,
+                    icon: "./icon-513.png"
+                });
+            } catch (err) {
+                console.warn("Device notification skipped:", err);
+            }
+        }
+
         function savePersistedSession(userObj) {
             try {
                 if (!userObj || (!userObj.email && !userObj.username)) return;
@@ -2255,8 +2358,6 @@
         let notifications = [];
 
         const SUPABASE_STORAGE_BUCKET = "job-attachments";
-        const ADMIN_EMAIL = "nethum.induwara@gmail.com";
-        const WEB_PUSH_VAPID_PUBLIC_KEY = "";
 
         const SRI_LANKA_DISTRICTS = [
             "Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo",
@@ -2277,7 +2378,44 @@
         }
 
         /* =====================================================================
-         * 3. FILE / RECEIPT UPLOAD HANDLERS (COMPLETE MISSING FUNCTIONS)
+         * GLOBAL DYNAMIC MODAL Z-INDEX STACKING MANAGER
+         * Ensures any newly opened modal/menu ALWAYS appears on top of
+         * previously opened modals (e.g. Tech Profile opened from Job Details).
+         * ===================================================================== */
+        let globalTopModalZIndex = 100;
+
+        function bringModalToFront(modalEl) {
+            if (!modalEl) return;
+            globalTopModalZIndex += 2;
+            modalEl.style.zIndex = String(globalTopModalZIndex);
+        }
+
+        function initGlobalModalStackingObserver() {
+            if (typeof MutationObserver === 'undefined') return;
+            const modalObserver = new MutationObserver((mutations) => {
+                mutations.forEach((m) => {
+                    if (m.type !== 'attributes' || m.attributeName !== 'class') return;
+                    const el = m.target;
+                    if (!el || !el.classList) return;
+                    const isOverlay = el.classList.contains('fixed') && el.classList.contains('inset-0');
+                    const isVisible = !el.classList.contains('hidden');
+                    const isSplash = el.id === 'startup-splash';
+                    if (isOverlay && isVisible && !isSplash) {
+                        bringModalToFront(el);
+                    }
+                });
+            });
+
+            modalObserver.observe(document.body, {
+                attributes: true,
+                attributeFilter: ['class'],
+                subtree: true
+            });
+        }
+        initGlobalModalStackingObserver();
+
+        /* =====================================================================
+         * 3. FILE / RECEIPT UPLOAD HANDLERS
          * ===================================================================== */
         function readFileAsDataUrl(file) {
             return new Promise((resolve, reject) => {
@@ -2608,144 +2746,47 @@
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
                     console.warn("Service Worker registration skipped:", err);
                 });
             });
         }
 
-        function sendDevicePushNotification({ title, body, jobId = null, kind = 'NEW_JOB', skipTone = false }) {
-            const isEmbeddedFrame = (() => {
-                try { return window.self !== window.top; } catch (e) { return true; }
-            })();
-            const hasNativeNotif = ('Notification' in window) && Notification.permission === 'granted' && !isEmbeddedFrame;
+        // Safe Chrome / Android PWA Install Prompt Handler
+        let deferredPwaInstallPrompt = null;
 
-            if (hasNativeNotif) {
-                const nowMs = Date.now();
-                if (nowMs - lastSystemNotifTimestamp < SYSTEM_NOTIF_COOLDOWN_MS && kind !== 'TEST') {
-                    if (!skipTone) playNotificationTone(kind);
-                    return;
-                }
-                lastSystemNotifTimestamp = nowMs;
-
-                const notifOptions = {
-                    body: body || "New technician dispatch update.",
-                    tag: "slsat-job-alert",
-                    renotify: true,
-                    silent: false,
-                    vibrate: [180, 90, 220],
-                    data: { jobId }
-                };
-
-                if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-                    navigator.serviceWorker.ready.then((registration) => {
-                        if (registration && typeof registration.showNotification === 'function') {
-                            registration.showNotification(title || "SL-SAT Jobs Alert", notifOptions);
-                        } else {
-                            new Notification(title || "SL-SAT Jobs Alert", notifOptions);
-                        }
-                    }).catch(() => {
-                        try { new Notification(title || "SL-SAT Jobs Alert", notifOptions); } catch (e) {}
-                    });
-                    return;
-                }
-
-                try {
-                    const sysNotif = new Notification(title || "SL-SAT Jobs Alert", notifOptions);
-                    if (navigator.vibrate) navigator.vibrate([180, 90, 220]);
-                    sysNotif.onclick = () => {
-                        try {
-                            window.focus();
-                            if (jobId) openJobFromNotification(jobId);
-                            else switchView('notifications');
-                            sysNotif.close();
-                        } catch (e) {}
-                    };
-                    return;
-                } catch (err) {
-                    console.warn("System Notification warning:", err);
-                }
-            }
-
-            if (!skipTone) playNotificationTone(kind);
+        function updatePwaInstallButtonVisibility() {
+            const btn = document.getElementById('pwa-install-btn');
+            if (!btn) return;
+            const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+            const shouldShow = Boolean(deferredPwaInstallPrompt) && !isStandalone;
+            btn.classList.toggle('hidden', !shouldShow);
+            btn.classList.toggle('flex', shouldShow);
+            refreshIcons();
         }
 
-        document.addEventListener('pointerdown', () => {
-            unlockAlertAudioContext();
-        }, { once: true });
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredPwaInstallPrompt = event;
+            updatePwaInstallButtonVisibility();
+        });
 
-        /* =====================================================================
-         * 5. ROLE, AUTH & STRICT APPROVAL GATE CONTROLS
-         * ===================================================================== */
-        function isAdminUser() {
-            return isAuthenticatedSession && (currentUser?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
-        }
+        window.addEventListener('appinstalled', () => {
+            deferredPwaInstallPrompt = null;
+            updatePwaInstallButtonVisibility();
+            showCommissionNotification('App Installed', 'SL-SAT Jobs ready', 'Added to your home screen', null, null);
+        });
 
-        function hasAdminAccess() {
-            return isAdminUser();
-        }
-
-        function isAccountPendingApproval() {
-            if (!isAuthenticatedSession) return false;
-            if (isAdminUser()) return false;
-            return (currentUser?.status || "").trim().toLowerCase() !== "approved";
-        }
-
-        function isTechnicianApproved() {
-            if (!isAuthenticatedSession) return false;
-            if (hasAdminAccess()) return true;
-            return (currentUser?.status || "").trim().toLowerCase() === "approved";
-        }
-
-        const TMAP_SHORTCUT_URL = "https://cozy-elf-7acd0b.netlify.app/";
-
-        function openTMapShortcut() {
-            if (!isAuthenticatedSession) {
-                switchView('auth');
-                setAuthMode('login');
-                return;
-            }
-            if (isAccountPendingApproval()) {
-                switchView('pending-approval');
-                return;
-            }
-            window.location.href = TMAP_SHORTCUT_URL;
-        }
-
-        function updateAdminVisibilityUI() {
-            const isAdmin = isAdminUser();
-            const isApprovedUser = isAuthenticatedSession && !isAccountPendingApproval();
-            const floatingAdminBtn = document.getElementById('floating-admin-btn');
-            const floatingTmapBtn = document.getElementById('floating-tmap-btn');
-
-            if (floatingAdminBtn) {
-                floatingAdminBtn.classList.toggle('hidden', !isAdmin);
-                floatingAdminBtn.classList.toggle('flex', isAdmin);
-            }
-
-            if (floatingTmapBtn) {
-                floatingTmapBtn.classList.toggle('hidden', !isApprovedUser);
-                floatingTmapBtn.classList.toggle('flex', isApprovedUser);
-
-                floatingTmapBtn.classList.remove(
-                    'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]',
-                    'md:bottom-7',
-                    'bottom-[calc(8.35rem+env(safe-area-inset-bottom,0px))]',
-                    'md:bottom-[5.75rem]'
-                );
-
-                if (isAdmin) {
-                    floatingTmapBtn.classList.add('bottom-[calc(8.35rem+env(safe-area-inset-bottom,0px))]', 'md:bottom-[5.75rem]');
-                } else {
-                    floatingTmapBtn.classList.add('bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]', 'md:bottom-7');
-                }
-            }
-
-            if (!isAdmin) {
-                const adminSection = document.getElementById('view-admin');
-                if (adminSection && !adminSection.classList.contains('hidden')) {
-                    switchView(isAccountPendingApproval() ? 'pending-approval' : (isAuthenticatedSession ? 'tech' : 'auth'));
-                }
+        async function triggerPwaInstallPrompt() {
+            if (!deferredPwaInstallPrompt) return;
+            try {
+                deferredPwaInstallPrompt.prompt();
+                await deferredPwaInstallPrompt.userChoice;
+            } catch (err) {
+                console.warn("PWA install prompt warning:", err);
+            } finally {
+                deferredPwaInstallPrompt = null;
+                updatePwaInstallButtonVisibility();
             }
         }
 
@@ -3765,30 +3806,34 @@
             if (!isAuthenticatedSession || isAccountPendingApproval()) { container.innerHTML = ""; return; }
 
             const isAdmin = isAdminUser();
-            const myAssignedJobsList = jobs.filter(j => j.status === 'ASSIGNED' && (isAdmin || isCurrentUserName(j.assignedTo)));
-            const myCompletedJobsList = jobs.filter(j => j.status === 'COMPLETED' && (isAdmin || isCurrentUserName(j.completedBy || j.assignedTo)));
-
-            document.getElementById('count-pending').textContent = jobs.filter(j => j.status === 'PENDING').length;
-            document.getElementById('count-assigned').textContent = myAssignedJobsList.length;
-            document.getElementById('count-completed').textContent = myCompletedJobsList.length;
-            const myPostedCountEl = document.getElementById('count-my-posted');
-            if (myPostedCountEl) myPostedCountEl.textContent = jobs.filter(j => isCurrentUserName(j.postedBy)).length;
-
-            if (activeBucket === 'MY_POSTED') { renderMyPostedJobs(); return; }
-
-            const filtered = jobs.filter(j => {
-                const matchBucket = j.status === activeBucket;
+            const matchesBaseFilters = (j) => {
                 const matchDist = activeFilters.district.length === 0 || activeFilters.district.includes(j.district);
                 const matchServ = activeFilters.jobType.length === 0 || activeFilters.jobType.includes(j.jobType);
                 const matchDate = !activeFilters.postedDate || (getJobPostedDateKey(j) === activeFilters.postedDate);
                 const matchSearch = matchesSearchQuery(j);
+                return matchDist && matchServ && matchDate && matchSearch;
+            };
 
+            const baseFilteredJobs = jobs.filter(matchesBaseFilters);
+            const myAssignedJobsList = baseFilteredJobs.filter(j => j.status === 'ASSIGNED' && (isAdmin || isCurrentUserName(j.assignedTo)));
+            const myCompletedJobsList = baseFilteredJobs.filter(j => j.status === 'COMPLETED' && (isAdmin || isCurrentUserName(j.completedBy || j.assignedTo)));
+
+            document.getElementById('count-pending').textContent = baseFilteredJobs.filter(j => j.status === 'PENDING').length;
+            document.getElementById('count-assigned').textContent = myAssignedJobsList.length;
+            document.getElementById('count-completed').textContent = myCompletedJobsList.length;
+            const myPostedCountEl = document.getElementById('count-my-posted');
+            if (myPostedCountEl) myPostedCountEl.textContent = baseFilteredJobs.filter(j => isCurrentUserName(j.postedBy)).length;
+
+            if (activeBucket === 'MY_POSTED') { renderMyPostedJobs(); return; }
+
+            const filtered = baseFilteredJobs.filter(j => {
+                const matchBucket = j.status === activeBucket;
                 let matchPersonalVisibility = true;
                 if (!isAdmin) {
                     if (activeBucket === 'ASSIGNED') matchPersonalVisibility = isCurrentUserName(j.assignedTo);
                     else if (activeBucket === 'COMPLETED') matchPersonalVisibility = isCurrentUserName(j.completedBy || j.assignedTo);
                 }
-                return matchBucket && matchDist && matchServ && matchDate && matchPersonalVisibility && matchSearch;
+                return matchBucket && matchPersonalVisibility;
             });
 
             if (filtered.length === 0) {
@@ -3891,7 +3936,7 @@
             });
 
             const myPostedCountEl = document.getElementById('count-my-posted');
-            if (myPostedCountEl) myPostedCountEl.textContent = jobs.filter(j => isCurrentUserName(j.postedBy)).length;
+            if (myPostedCountEl) myPostedCountEl.textContent = myJobs.length;
 
             if (myJobs.length === 0) {
                 container.innerHTML = `<div class="col-span-full apple-card p-10 text-center space-y-2"><p class="text-base font-bold text-slate-800">No posted jobs found</p><p class="text-xs text-slate-500">Change filters or post a job.</p></div>`;
@@ -5507,6 +5552,18 @@
             document.querySelectorAll('#reg-skills-group .option-pill').forEach(btn => {
                 btn.classList.toggle('selected', selectedRegSkills.includes(btn.getAttribute('data-skill')));
             });
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const inputEl = document.getElementById(inputId);
+            const iconEl = document.getElementById(iconId);
+            if (!inputEl) return;
+            const willShow = inputEl.type === 'password';
+            inputEl.type = willShow ? 'text' : 'password';
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', willShow ? 'eye-off' : 'eye');
+                refreshIcons();
+            }
         }
 
         async function handleLoginSubmit(e) {
