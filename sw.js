@@ -1,4 +1,8 @@
-const CACHE_NAME = "slsat-jobs-v1";
+/* =====================================================================
+ * SL-SAT Jobs — Service Worker (Chrome PWA Install + Push Support)
+ * ===================================================================== */
+
+const CACHE_NAME = "slsat-jobs-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -33,6 +37,24 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Keep manifest and icon fresh for Chrome PWA installability checks
+  if (url.pathname.endsWith("/manifest.json") || url.pathname.endsWith("/icon-513.png")) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Network-first for HTML/navigation so Supabase dispatch data stays fresh,
+  // with safe cache fallback for offline PWA launch.
   if (req.mode === "navigate" || req.destination === "document") {
     event.respondWith(
       fetch(req)
@@ -46,7 +68,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-
+  // Cache-first for other same-origin static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
