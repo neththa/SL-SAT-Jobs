@@ -652,9 +652,7 @@
 
         /* Replace bright ID Card & active bucket tile colors in Dark Mode */
         html.dark-mode #tech-id-card {
-            background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 52%, #0891B2 100%) !important;
             color: #FFFFFF !important;
-            box-shadow: 0 18px 36px -10px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
         }
 
         html.dark-mode #tile-pending.bg-gradient-to-br,
@@ -1064,6 +1062,131 @@
             background: transparent;
             box-shadow: none;
         }
+
+        /* Game-style Level-Up Banner Themes & Shimmer */
+        @keyframes levelBannerShimmer {
+            0% { transform: translateX(-120%) skewX(-18deg); }
+            100% { transform: translateX(260%) skewX(-18deg); }
+        }
+
+        .level-banner-shimmer::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            animation: levelBannerShimmer 4.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .tech-banner-lvl-1 {
+            background: linear-gradient(135deg, #475569 0%, #334155 55%, #0F172A 100%) !important;
+            box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.35) !important;
+        }
+
+        .tech-banner-lvl-2 {
+            background: linear-gradient(135deg, #B45309 0%, #D97706 55%, #92400E 100%) !important;
+            box-shadow: 0 14px 28px -8px rgba(217, 119, 6, 0.38) !important;
+        }
+
+        .tech-banner-lvl-3 {
+            background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 55%, #2563EB 100%) !important;
+            box-shadow: 0 16px 32px -8px rgba(2, 132, 199, 0.42) !important;
+        }
+
+        .tech-banner-lvl-4 {
+            background: linear-gradient(135deg, #D97706 0%, #F59E0B 48%, #7C3AED 100%) !important;
+            box-shadow: 0 18px 36px -8px rgba(245, 158, 11, 0.45) !important;
+        }
+
+        .tech-banner-lvl-5 {
+            background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 48%, #10B981 100%) !important;
+            box-shadow: 0 20px 42px -8px rgba(6, 182, 212, 0.5) !important;
+        }
+
+        /* Discord-inspired Animated ID Card Borders & Effects (Unlocked by Level) */
+        @keyframes techBorderRotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes techPulseAura {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.42), 0 18px 36px -10px rgba(2, 132, 199, 0.42);
+            }
+            50% {
+                box-shadow: 0 0 0 7px rgba(56, 189, 248, 0), 0 22px 44px -8px rgba(99, 102, 241, 0.55);
+            }
+        }
+
+        @keyframes techHoloSweep {
+            0% { transform: translateX(-140%) rotate(18deg); opacity: 0; }
+            25% { opacity: 0.55; }
+            60% { opacity: 0.18; }
+            100% { transform: translateX(260%) rotate(18deg); opacity: 0; }
+        }
+
+        .tech-card-frame {
+            position: relative;
+            border-radius: 22px;
+            padding: 2px;
+            background: rgba(148, 163, 184, 0.25);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+        }
+
+        .tech-card-frame.fx-lvl-2 {
+            background: linear-gradient(135deg, #F59E0B, #B45309, #FDE68A, #D97706);
+            background-size: 260% 260%;
+            animation: techBorderRotate 6s ease infinite;
+        }
+
+        .tech-card-frame.fx-lvl-3 {
+            background: linear-gradient(135deg, #38BDF8, #6366F1, #22D3EE, #38BDF8);
+            background-size: 300% 300%;
+            animation: techBorderRotate 4.5s ease infinite, techPulseAura 3.2s ease-in-out infinite;
+        }
+
+        .tech-card-frame.fx-lvl-4 {
+            background: linear-gradient(135deg, #FACC15, #F97316, #A855F7, #38BDF8, #FACC15);
+            background-size: 340% 340%;
+            animation: techBorderRotate 3.4s linear infinite, techPulseAura 2.6s ease-in-out infinite;
+        }
+
+        .tech-card-frame.fx-lvl-5 {
+            background: conic-gradient(from 0deg, #22D3EE, #818CF8, #F472B6, #FACC15, #34D399, #22D3EE);
+            animation: techPulseAura 2.2s ease-in-out infinite;
+            box-shadow: 0 0 28px rgba(34, 211, 238, 0.38), 0 0 48px rgba(129, 140, 248, 0.24);
+        }
+
+        .tech-card-holo::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -40%;
+            width: 42%;
+            height: 180%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+            pointer-events: none;
+            z-index: 2;
+            animation: techHoloSweep 4.8s ease-in-out infinite;
+        }
+
+        .tech-card-inner-shell {
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes levelUpPop {
+            0% { transform: scale(0.95); }
+            55% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .level-up-celebrate {
+            animation: levelUpPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-0 selection:bg-blue-500 selection:text-white">
@@ -1149,6 +1272,10 @@
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>Install App</span>
                 </button>
+                <button type="button" onclick="openIosInstallGuideModal()" id="ios-install-btn" class="hidden apple-btn px-3 py-2 bg-white hover:bg-slate-50 text-[#007AFF] text-xs sm:text-sm font-bold shadow-sm items-center gap-1.5">
+                    <i data-lucide="share" class="w-4 h-4"></i>
+                    <span>iPhone Install</span>
+                </button>
                 <button type="button" onclick="handleHeaderAuthAction()" id="header-auth-btn" class="apple-btn px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5">
                     <i data-lucide="log-in" class="w-4 h-4 text-[#007AFF]"></i>
                     <span id="header-auth-label">Sign In</span>
@@ -1156,6 +1283,59 @@
             </div>
         </div>
     </header>
+
+    <!-- Compact iOS Safari Install Helper Banner -->
+    <div id="ios-install-banner" class="hidden fixed bottom-20 md:bottom-5 inset-x-0 z-40 px-4 pointer-events-none">
+        <div class="max-w-md mx-auto pointer-events-auto apple-card bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-blue-50 text-[#007AFF] flex items-center justify-center shrink-0">
+                    <i data-lucide="share" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 leading-tight">
+                    <p class="text-xs font-extrabold text-slate-900 truncate">Install SL-SAT Jobs on iPhone</p>
+                    <p class="text-[11px] text-slate-600 truncate">Tap <strong class="text-[#007AFF]">Share → Add to Home Screen</strong></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openIosInstallGuideModal()" class="apple-btn px-2.5 py-1.5 bg-[#007AFF] text-white text-[11px] font-bold">Steps</button>
+                <button type="button" onclick="dismissIosInstallBanner()" aria-label="Dismiss iOS install banner" class="p-1.5 rounded-xl bg-[#F2F2F7] text-slate-500 hover:text-slate-800">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- iOS Safari Install Steps Modal -->
+    <div id="ios-install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
+        <div class="apple-card max-w-sm w-full p-6 space-y-4 animate-apple-in bg-white">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#007AFF]">iPhone / iPad Safari</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-0.5">Add to Home Screen</h3>
+                </div>
+                <button type="button" onclick="closeIosInstallGuideModal()" class="apple-btn p-2 bg-[#F2F2F7] text-slate-600 hover:text-slate-900">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <ol class="space-y-2.5 text-xs text-slate-700 font-medium">
+                <li class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#F2F2F7]">
+                    <span class="w-5 h-5 rounded-full bg-[#007AFF] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
+                    <span>Safari browser එකේ පහළ (හෝ top bar එකේ) <strong>Share</strong> icon එක tap කරන්න.</span>
+                </li>
+                <li class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#F2F2F7]">
+                    <span class="w-5 h-5 rounded-full bg-[#007AFF] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
+                    <span><strong>Add to Home Screen</strong> tap කරලා <strong>Add</strong> දෙන්න.</span>
+                </li>
+                <li class="flex items-start gap-2.5 p-3 rounded-2xl bg-blue-50/80 text-slate-800">
+                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">3</span>
+                    <span>Home Screen app icon එකෙන් open කරලා <strong>Enable Phone Alerts & Tone</strong> allow කරන්න (iOS 16.4+).</span>
+                </li>
+            </ol>
+            <div class="flex justify-end pt-1">
+                <button type="button" onclick="closeIosInstallGuideModal()" class="apple-btn px-5 py-2.5 bg-[#007AFF] text-white text-xs font-bold">Got It</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Fixed iOS Dynamic Island Floating Search Capsule -->
     <div id="dynamic-island-search-dock" class="hidden fixed top-[4.45rem] inset-x-0 z-40 flex justify-center px-3 pointer-events-none">
@@ -1208,8 +1388,9 @@
         <!-- VIEW 1: TECHNICIAN HUB -->
         <section id="view-tech" class="hidden space-y-5 animate-apple-in">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div id="tech-id-card" onclick="openTechnicianProfileModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTechnicianProfileModal();}" class="lg:col-span-4 apple-card p-4 sm:p-5 flex items-center justify-between bg-gradient-to-br from-[#007AFF] via-[#2563EB] to-[#06B6D4] text-white shadow-lg shadow-blue-500/25 cursor-pointer select-none">
-                    <div class="space-y-1.5">
+                <div id="tech-id-frame" class="lg:col-span-4 tech-card-frame fx-lvl-1">
+                <div id="tech-id-card" onclick="openTechnicianProfileModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTechnicianProfileModal();}" class="tech-card-inner-shell level-banner-shimmer relative h-full overflow-hidden p-4 sm:p-5 flex items-center justify-between bg-gradient-to-br from-[#007AFF] via-[#2563EB] to-[#06B6D4] text-white shadow-lg shadow-blue-500/25 cursor-pointer select-none">
+                    <div class="space-y-1.5 relative z-10">
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold">
                             <i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-300"></i>
                             <span id="tech-card-badge">Verified Technician</span>
@@ -1218,17 +1399,18 @@
                         <p id="tech-card-area" class="text-blue-100 text-sm flex items-center gap-1.5">
                             <i data-lucide="map-pin" class="w-4 h-4"></i> Service Area
                         </p>
-                        <div class="pt-1 flex flex-wrap items-center gap-3 text-xs text-blue-100/90">
+                        <div class="pt-1 flex flex-wrap items-center gap-2 text-xs text-blue-100/95">
                             <span>ID: <strong id="tech-card-id">001</strong></span>
-                            <span id="tech-card-skills-wrap">Rating: <strong id="tech-card-rating">4.9 / 5.0</strong></span>
+                            <span class="px-2 py-0.5 rounded-full bg-black/20 font-extrabold text-amber-200" id="tech-card-xp-pill">LVL 1 • 0 XP</span>
                         </div>
                         <p class="text-xs text-blue-100/80 font-medium flex items-center gap-1">
                             <i data-lucide="pointer" class="w-3.5 h-3.5"></i> Tap card for full details & bank info
                         </p>
                     </div>
-                    <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center shadow-inner shrink-0">
+                    <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center shadow-inner shrink-0 relative z-10">
                         <i data-lucide="user-check" class="w-7 h-7 text-white"></i>
                     </div>
+                </div>
                 </div>
 
                 <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
@@ -1634,15 +1816,47 @@
                         </div>
                         Technician Ranks
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Top technicians for completed and posted jobs, plus your level.</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Post and complete jobs to climb tiers, unlock banner rewards, and hit weekly targets.</p>
                 </div>
 
-                <div class="segmented-bg flex items-center self-start sm:self-auto">
-                    <button type="button" onclick="setLeaderboardPeriod('MONTHLY')" id="ranks-period-monthly" class="segmented-btn active px-4 py-2 text-xs sm:text-sm font-bold">
-                        Monthly
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <div class="segmented-bg flex items-center">
+                        <button type="button" onclick="setLeaderboardPeriod('MONTHLY')" id="ranks-period-monthly" class="segmented-btn active px-3.5 py-2 text-xs sm:text-sm font-bold">
+                            Monthly
+                        </button>
+                        <button type="button" onclick="setLeaderboardPeriod('WEEKLY')" id="ranks-period-weekly" class="segmented-btn px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
+                            Weekly
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Rank Options Bar -->
+            <div class="apple-card p-3.5 sm:p-4 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="segmented-bg flex items-center flex-wrap">
+                    <button type="button" onclick="setRanksBoardFilter('ALL')" id="ranks-filter-all" class="segmented-btn active px-3 py-1.5 text-xs font-bold">
+                        All XP
                     </button>
-                    <button type="button" onclick="setLeaderboardPeriod('WEEKLY')" id="ranks-period-weekly" class="segmented-btn px-4 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
-                        Weekly
+                    <button type="button" onclick="setRanksBoardFilter('POSTERS')" id="ranks-filter-posters" class="segmented-btn px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900">
+                        Top Posters
+                    </button>
+                    <button type="button" onclick="setRanksBoardFilter('COMPLETERS')" id="ranks-filter-completers" class="segmented-btn px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900">
+                        Top Completers
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-60">
+                        <input
+                            type="search"
+                            id="ranks-search-input"
+                            oninput="handleRanksSearchInput(this.value)"
+                            placeholder="Search technician or area..."
+                            class="apple-input w-full px-3.5 py-2 text-xs font-semibold text-slate-800"
+                        >
+                    </div>
+                    <button type="button" onclick="switchView('post')" class="apple-btn px-3.5 py-2 bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Post (+30)
                     </button>
                 </div>
             </div>
@@ -1657,12 +1871,15 @@
                             <span id="my-rank-pill" class="px-3 py-1 rounded-full bg-white/15 text-blue-100 text-xs font-bold">
                                 Rank #1 This Month
                             </span>
+                            <span id="my-xp-delta-pill" class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-xs font-extrabold">
+                                +0 Net XP
+                            </span>
                         </div>
                         <h3 id="my-level-headline" class="text-xl sm:text-2xl font-extrabold tracking-tight">
                             Technician — Keep Going!
                         </h3>
                         <p id="my-level-subtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            Complete and post jobs to level up.
+                            Post (+30 XP), assign (+10 XP), and complete (+10 XP) jobs to level up.
                         </p>
 
                         <div class="pt-2 space-y-1.5">
@@ -1674,23 +1891,83 @@
                                 <div id="my-level-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-[#38BDF8] transition-all duration-500" style="width: 75%"></div>
                             </div>
                         </div>
+
+                        <!-- Motivation Quest Strip -->
+                        <div id="ranks-motivation-quest" class="pt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold"></div>
                     </div>
 
-                    <div class="lg:col-span-5 grid grid-cols-2 gap-3">
-                        <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">Done by Me</span>
-                            <span id="my-stat-completed" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1 block">0</span>
+                    <!-- Live Gamer ID Card Preview + Discord Style Unlocks -->
+                    <div class="lg:col-span-5 space-y-3">
+                        <div id="ranks-id-frame" class="tech-card-frame fx-lvl-1">
+                            <div id="ranks-id-card" class="tech-card-inner-shell level-banner-shimmer tech-banner-lvl-1 p-4 text-white flex items-center justify-between gap-3">
+                                <div class="min-w-0 relative z-10 space-y-1">
+                                    <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/25 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                        <span id="ranks-card-fx-label">Lv.1 Slate Steel</span>
+                                    </div>
+                                    <h4 id="ranks-card-name" class="text-base font-extrabold truncate">Technician</h4>
+                                    <p id="ranks-card-meta" class="text-[11px] text-white/85 font-semibold truncate">ID #001 • 0 XP</p>
+                                </div>
+                                <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0 relative z-10">
+                                    <i data-lucide="id-card" class="w-5 h-5 text-white"></i>
+                                </div>
+                            </div>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">Posted by Me</span>
-                            <span id="my-stat-posted" class="text-xl sm:text-2xl font-extrabold text-white mt-1 block">0</span>
+
+                        <div id="ranks-style-picker" class="grid grid-cols-5 gap-1.5"></div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                            <div class="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-200">XP</span>
+                                <span id="my-stat-xp" class="text-sm font-extrabold text-white mt-0.5 block">0 XP</span>
+                            </div>
+                            <div class="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-200">Banner</span>
+                                <span id="my-stat-banner-tier" class="text-sm font-extrabold text-amber-200 mt-0.5 block truncate">Slate Steel</span>
+                            </div>
+                            <div class="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-200">Done</span>
+                                <span id="my-stat-completed" class="text-sm font-extrabold text-emerald-300 mt-0.5 block">0</span>
+                            </div>
+                            <div class="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-200">Posted</span>
+                                <span id="my-stat-posted" class="text-sm font-extrabold text-sky-300 mt-0.5 block">0</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
+            <div class="apple-card p-4 sm:p-5 bg-white">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">XP Rules & Penalties</span>
+                    <span class="text-[11px] font-bold text-[#007AFF]">+30 Post • +10 Assign • +10 Complete • -10 Unassign • 0 Edit • -30 Delete</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+                    <div class="p-2.5 rounded-2xl bg-emerald-50/90"><span class="font-extrabold text-emerald-800 block">+30 XP</span><span class="text-[11px] text-emerald-700">Post Job</span></div>
+                    <div class="p-2.5 rounded-2xl bg-blue-50/90"><span class="font-extrabold text-[#007AFF] block">+10 XP</span><span class="text-[11px] text-blue-700">Assign Job</span></div>
+                    <div class="p-2.5 rounded-2xl bg-teal-50/90"><span class="font-extrabold text-teal-800 block">+10 XP</span><span class="text-[11px] text-teal-700">Complete Job</span></div>
+                    <div class="p-2.5 rounded-2xl bg-amber-50/90"><span class="font-extrabold text-amber-800 block">-10 XP</span><span class="text-[11px] text-amber-700">Unassign</span></div>
+                    <div class="p-2.5 rounded-2xl bg-[#F2F2F7]"><span class="font-extrabold text-slate-800 block">0 XP</span><span class="text-[11px] text-slate-500">Edit Job</span></div>
+                    <div class="p-2.5 rounded-2xl bg-red-50/90"><span class="font-extrabold text-red-700 block">-30 XP</span><span class="text-[11px] text-red-600">Delete Job</span></div>
+                </div>
+            </div>
+
+            <div id="ranks-board-xp-card" class="apple-card p-5 sm:p-6 bg-white space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600">Overall Standings</span>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mt-0.5">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-purple-500"></i> XP & Reliability Leaderboard
+                        </h3>
+                    </div>
+                    <span id="lb-period-tag-xp" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-50 text-purple-700">Monthly</span>
+                </div>
+                <div id="leaderboard-xp-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="apple-card p-5 sm:p-6 bg-white space-y-4">
+                <div id="ranks-board-completed-card" class="apple-card p-5 sm:p-6 bg-white space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Execution Champions</span>
@@ -1703,7 +1980,7 @@
                     <div id="leaderboard-completed-list" class="space-y-2.5"></div>
                 </div>
 
-                <div class="apple-card p-5 sm:p-6 bg-white space-y-4">
+                <div id="ranks-board-posted-card" class="apple-card p-5 sm:p-6 bg-white space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Top Lead Contributors</span>
@@ -2763,6 +3040,45 @@
 
         const ADMIN_EMAIL = "nethum.induwara@gmail.com";
         const WEB_PUSH_VAPID_PUBLIC_KEY = "";
+        const SUPABASE_STORAGE_BUCKET = "commission-slips";
+
+        const SRI_LANKA_DISTRICTS = [
+            "Ampara",
+            "Anuradhapura",
+            "Badulla",
+            "Batticaloa",
+            "Colombo",
+            "Galle",
+            "Gampaha",
+            "Hambantota",
+            "Jaffna",
+            "Kalutara",
+            "Kandy",
+            "Kegalle",
+            "Kilinochchi",
+            "Kurunegala",
+            "Mannar",
+            "Matale",
+            "Matara",
+            "Monaragala",
+            "Mullaitivu",
+            "Nuwara Eliya",
+            "Polonnaruwa",
+            "Puttalam",
+            "Ratnapura",
+            "Trincomalee",
+            "Vavuniya"
+        ];
+
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === "function") {
+                    window.lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn("Lucide icon refresh skipped:", err);
+            }
+        }
 
         function isAdminUser() {
             if (!isAuthenticatedSession || !currentUser) return false;
@@ -2975,418 +3291,277 @@
         let latestWhatsAppMessage = "";
         let searchQuery = "";
         let leaderboardPeriod = "MONTHLY";
+        let ranksBoardFilter = "ALL";
+        let ranksSearchQuery = "";
         let realtimeChannel = null;
-        let previousNonPostView = "tech";
-        let postTransitionTimer = null;
-        let islandNotifTimer = null;
-        let selectedNotificationId = null;
         let notifications = [];
+        let selectedNotificationId = null;
+        let islandNotifTimer = null;
+        let postTransitionTimer = null;
+        let previousNonPostView = "tech";
+        let lastTrackedLevel = null;
+        let equippedCardStyleLevel = null;
+        const LEVEL_TRACK_STORAGE_KEY = "SLSAT_LEVEL_TRACK_V1";
+        const CARD_STYLE_STORAGE_KEY = "SLSAT_CARD_STYLE_V1";
+        const XP_RULES = {
+            POST: 30,
+            ASSIGN: 10,
+            COMPLETE: 10,
+            UNASSIGN: -10,
+            EDIT: 0,
+            DELETE: -30
+        };
 
-        const SUPABASE_STORAGE_BUCKET = "job-attachments";
+        function computeTechnicianLevel(completedCount, postedCount, assignedCount = 0, unassignCount = 0, deleteCount = 0) {
+            const rawPoints =
+                (postedCount * XP_RULES.POST) +
+                (assignedCount * XP_RULES.ASSIGN) +
+                (completedCount * XP_RULES.COMPLETE) +
+                (unassignCount * XP_RULES.UNASSIGN) +
+                (deleteCount * XP_RULES.DELETE);
+            const points = Math.max(0, rawPoints);
+            const tiers = [
+                { level: 1, title: "Rookie Starter", bannerName: "Slate Steel", nextTitle: "Bronze Tech", minPts: 0, maxPts: 90 },
+                { level: 2, title: "Bronze Tech", bannerName: "Bronze Glow", nextTitle: "Silver Tech", minPts: 90, maxPts: 200 },
+                { level: 3, title: "Silver Tech", bannerName: "Sky Pulse", nextTitle: "Gold Pro", minPts: 200, maxPts: 350 },
+                { level: 4, title: "Gold Pro", bannerName: "Royal Gold", nextTitle: "Diamond Master", minPts: 350, maxPts: 550 },
+                { level: 5, title: "Diamond Master", bannerName: "Aurora Legend", nextTitle: "Max Tier", minPts: 550, maxPts: 550 }
+            ];
+            let currentTier = tiers[0];
+            for (const t of tiers) { if (points >= t.minPts) currentTier = t; }
+            if (currentTier.level === 5) return { ...currentTier, points, rawPoints, pct: 100 };
+            const span = Math.max(1, currentTier.maxPts - currentTier.minPts);
+            const pct = Math.min(100, Math.max(8, Math.round(((points - currentTier.minPts) / span) * 100)));
+            return { ...currentTier, points, rawPoints, pct };
+        }
 
-        const SRI_LANKA_DISTRICTS = [
-            "Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo",
-            "Galle", "Gampaha", "Hambantota", "Jaffna", "Kalutara",
-            "Kandy", "Kegalle", "Kilinochchi", "Kurunegala", "Mannar",
-            "Matale", "Matara", "Monaragala", "Mullaitivu", "Nuwara Eliya",
-            "Polonnaruwa", "Puttalam", "Ratnapura", "Trincomalee", "Vavuniya"
-        ];
+        function getCurrentUserLevelSnapshot() {
+            const myCompleted = jobs.filter(j => j.status === 'COMPLETED' && isCurrentUserName(j.completedBy || j.assignedTo)).length;
+            const myPosted = jobs.filter(j => isCurrentUserName(j.postedBy)).length;
+            const myAssigned = jobs.filter(j => (j.status === 'ASSIGNED' || j.status === 'COMPLETED' || j.status === 'CLOSED') && isCurrentUserName(j.assignedTo)).length;
+            const myDeleted = jobs.filter(j => j.status === 'DELETED' && isCurrentUserName(j.deletedBy || j.postedBy)).length;
+            return computeTechnicianLevel(myCompleted, myPosted, myAssigned, 0, myDeleted);
+        }
 
-        function refreshIcons() {
+        function syncAccountLevelUpState() {
+            const tier = getCurrentUserLevelSnapshot();
+            if (!isAuthenticatedSession || isAccountPendingApproval()) {
+                applyAccountBannerLevelStyle(tier, false);
+                return tier;
+            }
+
+            const userKey = (currentUser?.username || currentUser?.email || currentUser?.name || "guest").toLowerCase();
+            let trackedMap = {};
             try {
-                if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
-                    lucide.createIcons();
-                }
+                trackedMap = JSON.parse(localStorage.getItem(LEVEL_TRACK_STORAGE_KEY) || "{}");
             } catch (err) {
-                console.warn("Lucide icon refresh warning:", err);
+                trackedMap = {};
             }
-        }
 
-        /* =====================================================================
-         * GLOBAL DYNAMIC MODAL Z-INDEX STACKING MANAGER
-         * Ensures any newly opened modal/menu ALWAYS appears on top of
-         * previously opened modals (e.g. Tech Profile opened from Job Details).
-         * ===================================================================== */
-        let globalTopModalZIndex = 100;
+            const prevLevel = lastTrackedLevel !== null ? lastTrackedLevel : Number(trackedMap[userKey] || 0);
+            const leveledUp = prevLevel > 0 && tier.level > prevLevel;
 
-        function bringModalToFront(modalEl) {
-            if (!modalEl) return;
-            globalTopModalZIndex += 2;
-            modalEl.style.zIndex = String(globalTopModalZIndex);
-        }
-
-        function initGlobalModalStackingObserver() {
-            if (typeof MutationObserver === 'undefined') return;
-            const modalObserver = new MutationObserver((mutations) => {
-                mutations.forEach((m) => {
-                    if (m.type !== 'attributes' || m.attributeName !== 'class') return;
-                    const el = m.target;
-                    if (!el || !el.classList) return;
-                    const isOverlay = el.classList.contains('fixed') && el.classList.contains('inset-0');
-                    const isVisible = !el.classList.contains('hidden');
-                    const isSplash = el.id === 'startup-splash';
-                    if (isOverlay && isVisible && !isSplash) {
-                        bringModalToFront(el);
-                    }
-                });
-            });
-
-            modalObserver.observe(document.body, {
-                attributes: true,
-                attributeFilter: ['class'],
-                subtree: true
-            });
-        }
-        initGlobalModalStackingObserver();
-
-        /* =====================================================================
-         * 3. FILE / RECEIPT UPLOAD HANDLERS
-         * ===================================================================== */
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(String(reader.result || ""));
-                reader.onerror = (err) => reject(err);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleSlipFileSelected(event) {
-            const file = event?.target?.files?.[0];
-            if (!file) return;
+            lastTrackedLevel = tier.level;
+            trackedMap[userKey] = tier.level;
             try {
-                pendingSlipFile = file;
-                pendingSlipDataUrl = await readFileAsDataUrl(file);
-                renderSlipPreviewSlot({
-                    wrapId: 'payout-slip-preview-wrap',
-                    imgBoxId: 'payout-slip-image-box',
-                    pdfBoxId: 'payout-slip-pdf-box',
-                    imgId: 'payout-slip-preview-img',
-                    pdfNameId: 'payout-slip-pdf-name',
-                    src: pendingSlipDataUrl,
-                    fileName: file.name || "transfer-receipt.pdf"
-                });
-                setPaidCheckboxLockState(
-                    'payout-mark-paid-checkbox',
-                    'payout-mark-paid-label',
-                    'payout-mark-paid-text',
-                    'payout-mark-paid-hint',
-                    true,
-                    pendingPayoutPaidChecked
-                );
-            } catch (err) {
-                console.warn("Slip preview error:", err);
-            }
-        }
+                localStorage.setItem(LEVEL_TRACK_STORAGE_KEY, JSON.stringify(trackedMap));
+            } catch (err) {}
 
-        function handlePayoutModalPaidToggle(checked) {
-            if (!pendingSlipDataUrl && !pendingSlipFile) {
-                pendingPayoutPaidChecked = false;
-                const cb = document.getElementById('payout-mark-paid-checkbox');
-                if (cb) cb.checked = false;
-                return;
-            }
-            pendingPayoutPaidChecked = Boolean(checked);
-        }
+            if (leveledUp) {
+                equippedCardStyleLevel = tier.level;
+                try {
+                    const styleMap = JSON.parse(localStorage.getItem(CARD_STYLE_STORAGE_KEY) || "{}");
+                    styleMap[userKey] = tier.level;
+                    localStorage.setItem(CARD_STYLE_STORAGE_KEY, JSON.stringify(styleMap));
+                } catch (err) {}
 
-        async function handleDetailModalSlipSelected(event) {
-            const file = event?.target?.files?.[0];
-            if (!file) return;
-            try {
-                detailModalSlipFile = file;
-                detailModalSlipDataUrl = await readFileAsDataUrl(file);
-                renderSlipPreviewSlot({
-                    wrapId: 'modal-detail-slip-preview-wrap',
-                    imgBoxId: 'modal-detail-slip-image-box',
-                    pdfBoxId: 'modal-detail-slip-pdf-box',
-                    imgId: 'modal-detail-slip-preview-img',
-                    pdfNameId: 'modal-detail-slip-pdf-name',
-                    src: detailModalSlipDataUrl,
-                    fileName: file.name || "receipt.pdf"
-                });
-                setPaidCheckboxLockState(
-                    'modal-detail-paid-checkbox',
-                    'modal-detail-paid-label',
-                    'modal-detail-paid-text',
-                    'modal-detail-paid-hint',
-                    true,
-                    detailModalPaidChecked
-                );
-            } catch (err) {
-                console.warn("Detail modal slip preview error:", err);
-            }
-        }
-
-        function handleDetailModalPaidToggle(checked) {
-            if (!detailModalSlipDataUrl && !detailModalSlipFile) {
-                detailModalPaidChecked = false;
-                const cb = document.getElementById('modal-detail-paid-checkbox');
-                if (cb) cb.checked = false;
-                return;
-            }
-            detailModalPaidChecked = Boolean(checked);
-        }
-
-        async function saveSettlementFromDetailsModal() {
-            if (!activeDetailsModalJobId) return;
-            const job = jobs.find(j => j.id === activeDetailsModalJobId);
-            if (!job) return;
-
-            if (!detailModalSlipDataUrl && !detailModalSlipFile) {
                 showCommissionNotification(
-                    'Receipt Required',
-                    'Upload a transfer receipt first.',
-                    'Attach an image or PDF slip to update.',
-                    null,
-                    null
+                    `Level ${tier.level} Unlocked!`,
+                    `${tier.title} • ${tier.bannerName}`,
+                    `New animated ID card style unlocked (${tier.points} XP)`,
+                    'View Ranks',
+                    () => { dismissCommissionAlert(); switchView('ranks'); }
                 );
-                return;
-            }
-
-            const savedUrl = await uploadSlipToStorageIfAvailable(
-                detailModalSlipFile || detailModalSlipDataUrl,
-                job.id,
-                "receipt"
-            );
-
-            job.commissionSlip = savedUrl || detailModalSlipDataUrl;
-            job.commissionPaid = Boolean(detailModalPaidChecked);
-
-            renderJobs();
-            renderMyPostedJobs();
-            openCompletedModal(job.id);
-
-            showCommissionNotification(
-                job.commissionPaid ? 'Marked as Paid' : 'Receipt Saved',
-                `#${job.id} • ${job.title}`,
-                job.commissionPaid ? 'Commission settled' : 'Transfer receipt attached',
-                null,
-                null
-            );
-
-            if (supabaseClient) {
-                try {
-                    const dbRow = toDbJob(job);
-                    await supabaseClient
-                        .from("jobs")
-                        .update({ poster_bank: dbRow.poster_bank })
-                        .eq("id", job.id);
-                } catch (err) {
-                    console.warn("Supabase settlement update warning:", err);
-                }
-            }
-        }
-
-        /* =====================================================================
-         * 4. AUDIO TONE & PWA / SYSTEM NOTIFICATION ENGINE
-         * ===================================================================== */
-        let audioAlertCtx = null;
-
-        function unlockAlertAudioContext() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return null;
-                if (!audioAlertCtx) audioAlertCtx = new AudioCtx();
-                if (audioAlertCtx.state === 'suspended') {
-                    audioAlertCtx.resume().catch(() => {});
-                }
-                return audioAlertCtx;
-            } catch (err) {
-                return null;
-            }
-        }
-
-        function playNotificationTone(kind = 'NEW_JOB') {
-            try {
-                const ctx = unlockAlertAudioContext();
-                if (!ctx) return;
-
-                const now = ctx.currentTime;
-                const notes = kind === 'NEW_JOB'
-                    ? [
-                        { freq: 880, start: 0, dur: 0.14 },
-                        { freq: 1174.66, start: 0.16, dur: 0.16 },
-                        { freq: 1567.98, start: 0.34, dur: 0.28 }
-                    ]
-                    : [
-                        { freq: 783.99, start: 0, dur: 0.14 },
-                        { freq: 1046.5, start: 0.17, dur: 0.24 }
-                    ];
-
-                notes.forEach(note => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(note.freq, now + note.start);
-
-                    gain.gain.setValueAtTime(0.0001, now + note.start);
-                    gain.gain.exponentialRampToValueAtTime(0.24, now + note.start + 0.025);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.dur);
-
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now + note.start);
-                    osc.stop(now + note.start + note.dur + 0.02);
+                pushNotificationEvent({
+                    type: "LEVEL_UP",
+                    tag: "Level Up",
+                    title: `Level ${tier.level} Unlocked: ${tier.title}`,
+                    message: `${currentUser.name || 'Technician'} reached Level ${tier.level} (${tier.points} XP) and unlocked ${tier.bannerName}.`,
+                    jobId: null,
+                    actor: currentUser.name || 'Technician',
+                    recipients: [currentUser.name].filter(Boolean)
                 });
-
-                if (navigator.vibrate) navigator.vibrate([180, 90, 220]);
-            } catch (err) {
-                console.warn("Audio tone warning:", err);
             }
+
+            applyAccountBannerLevelStyle(tier, leveledUp);
+            return tier;
         }
 
-        function updatePhoneNotificationStatusUI() {
-            const btn = document.getElementById('phone-alert-permission-btn');
-            const label = document.getElementById('phone-alert-permission-label');
-            const statusText = document.getElementById('phone-push-status-text');
-            if (!btn || !label || !statusText) return;
+        function applyAccountBannerLevelStyle(tier, animateLevelUp = false) {
+            const card = document.getElementById('tech-id-card');
+            const frame = document.getElementById('tech-id-frame');
+            const xpPill = document.getElementById('tech-card-xp-pill');
+            const ranksCard = document.getElementById('ranks-id-card');
+            const ranksFrame = document.getElementById('ranks-id-frame');
+            const ranksLabel = document.getElementById('ranks-card-fx-label');
+            const ranksName = document.getElementById('ranks-card-name');
+            const ranksMeta = document.getElementById('ranks-card-meta');
 
-            if (!('Notification' in window)) {
-                label.textContent = "Tone Alerts Active";
-                statusText.textContent = "Your browser plays an audio alert tone while the app tab stays open in the background.";
-                return;
-            }
-
-            const perm = Notification.permission;
-            if (perm === 'granted') {
-                btn.className = "apple-btn px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5";
-                label.textContent = "Phone Alerts Active";
-                statusText.textContent = "Enabled! New jobs and updates will alert your phone with sound & vibration even when AFK.";
-            } else if (perm === 'denied') {
-                btn.className = "apple-btn px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5";
-                label.textContent = "Notifications Blocked";
-                statusText.textContent = "Browser notifications are blocked in site settings. Enable Notifications in Chrome/Safari settings for lock-screen alerts.";
-            } else {
-                btn.className = "apple-btn px-3.5 py-2 bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-bold shadow-sm flex items-center gap-1.5";
-                label.textContent = "Enable Phone Alerts & Tone";
-                statusText.textContent = "Tap 'Enable Phone Alerts & Tone' so new jobs ring on your phone even when AFK or minimized.";
-            }
-        }
-
-        async function requestPhoneNotificationPermission(playTest = false) {
-            unlockAlertAudioContext();
-            if ('Notification' in window && Notification.permission === 'default') {
+            const unlockedMaxLevel = Math.min(5, Math.max(1, tier?.level || 1));
+            let savedEquipped = equippedCardStyleLevel;
+            if (!savedEquipped) {
                 try {
-                    await Notification.requestPermission();
+                    const userKey = (currentUser?.username || currentUser?.email || currentUser?.name || "guest").toLowerCase();
+                    const map = JSON.parse(localStorage.getItem(CARD_STYLE_STORAGE_KEY) || "{}");
+                    savedEquipped = Number(map[userKey] || 0) || null;
                 } catch (err) {
-                    console.warn("Notification permission request warning:", err);
+                    savedEquipped = null;
                 }
             }
-            if ('Notification' in window && Notification.permission === 'granted') {
-                await syncWebPushSubscriptionToSupabase();
-            }
-            updatePhoneNotificationStatusUI();
-            if (playTest) testPhoneAlertTone();
-        }
+            const activeVisualLevel = (savedEquipped && savedEquipped <= unlockedMaxLevel) ? savedEquipped : unlockedMaxLevel;
+            equippedCardStyleLevel = activeVisualLevel;
 
-        function urlBase64ToUint8Array(base64String) {
-            const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-            const rawData = window.atob(base64);
-            const outputArray = new Uint8Array(rawData.length);
-            for (let i = 0; i < rawData.length; ++i) {
-                outputArray[i] = rawData.charCodeAt(i);
-            }
-            return outputArray;
-        }
-
-        async function syncWebPushSubscriptionToSupabase() {
-            if (!supabaseClient || !WEB_PUSH_VAPID_PUBLIC_KEY) return;
-            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-            if (Notification.permission !== 'granted') return;
-
-            try {
-                const reg = await navigator.serviceWorker.ready;
-                let sub = await reg.pushManager.getSubscription();
-                if (!sub) {
-                    sub = await reg.pushManager.subscribe({
-                        userVisibleOnly: true,
-                        applicationServerKey: urlBase64ToUint8Array(WEB_PUSH_VAPID_PUBLIC_KEY)
-                    });
-                }
-
-                const json = sub.toJSON();
-                const p256dh = json?.keys?.p256dh || "";
-                const auth = json?.keys?.auth || "";
-                if (!sub?.endpoint || !p256dh || !auth) return;
-
-                await supabaseClient
-                    .from("push_subscriptions")
-                    .upsert([{
-                        endpoint: sub.endpoint,
-                        p256dh,
-                        auth,
-                        technician_name: (currentUser?.name || "").trim() || null,
-                        email: (currentUser?.email || "").trim().toLowerCase() || null,
-                        updated_at: new Date().toISOString()
-                    }], { onConflict: "endpoint" });
-            } catch (err) {
-                console.warn("Web push subscription sync skipped:", err);
-            }
-        }
-
-        function buildGoogleCalendarUrl(job) {
-            if (!job?.scheduledDate) return "#";
-            const cleanDate = String(job.scheduledDate).replace(/-/g, "");
-            if (!/^\d{8}$/.test(cleanDate)) return "#";
-            const start = `${cleanDate}T080000`;
-            const end = `${cleanDate}T090000`;
-            const title = encodeURIComponent(`#${job.id} ${job.title || "Job"} - ${job.town || ""}`);
-            const details = encodeURIComponent(
-                `District: ${job.district || ""}\nTown: ${job.town || ""}\nNote: ${job.scheduledNote || job.desc || ""}`
-            );
-            const location = encodeURIComponent(`${job.town || ""}, ${job.district || ""}, Sri Lanka`);
-            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&ctz=Asia/Colombo&details=${details}&location=${location}`;
-        }
-
-        function refreshScheduleGoogleCalendarLink(job) {
-            const linkEl = document.getElementById('schedule-gcal-link');
-            const dateInp = document.getElementById('schedule-date-input');
-            const noteInp = document.getElementById('schedule-note-input');
-            if (!linkEl || !job) return;
-
-            const previewJob = {
-                ...job,
-                assignedTo: (job.assignedTo || currentUser?.name || "").trim(),
-                scheduledDate: (dateInp?.value || job.scheduledDate || "").trim(),
-                scheduledNote: (noteInp?.value ?? job.scheduledNote ?? "").trim()
+            const styleMeta = {
+                1: { title: "Slate Steel", badge: "Lv.1 Slate" },
+                2: { title: "Bronze Glow", badge: "Lv.2 Bronze" },
+                3: { title: "Sky Pulse", badge: "Lv.3 Discord Glow" },
+                4: { title: "Royal Gold", badge: "Lv.4 Holo Gold" },
+                5: { title: "Aurora Legend", badge: "Lv.5 Conic Legend" }
             };
-            const url = buildGoogleCalendarUrl(previewJob);
-            linkEl.href = url;
-            linkEl.classList.toggle('opacity-50', url === '#');
-            linkEl.classList.toggle('pointer-events-none', url === '#');
+            const activeMeta = styleMeta[activeVisualLevel] || styleMeta[1];
+
+            const bannerClasses = ['tech-banner-lvl-1', 'tech-banner-lvl-2', 'tech-banner-lvl-3', 'tech-banner-lvl-4', 'tech-banner-lvl-5'];
+            const frameClasses = ['fx-lvl-1', 'fx-lvl-2', 'fx-lvl-3', 'fx-lvl-4', 'fx-lvl-5'];
+
+            // If a level-up just occurred, force-sync equipped style to the new unlocked level
+            if (animateLevelUp) {
+                equippedCardStyleLevel = unlockedMaxLevel;
+            }
+
+            if (card) {
+                card.classList.remove(...bannerClasses, 'level-up-celebrate', 'tech-card-holo');
+                card.classList.add(`tech-banner-lvl-${activeVisualLevel}`);
+                if (activeVisualLevel >= 4) card.classList.add('tech-card-holo');
+                if (animateLevelUp) {
+                    void card.offsetWidth;
+                    card.classList.add('level-up-celebrate');
+                    setTimeout(() => card.classList.remove('level-up-celebrate'), 700);
+                }
+            }
+
+            if (frame) {
+                frame.classList.remove(...frameClasses);
+                frame.classList.add(`fx-lvl-${activeVisualLevel}`);
+            }
+
+            if (ranksCard) {
+                ranksCard.classList.remove(...bannerClasses, 'level-up-celebrate', 'tech-card-holo');
+                ranksCard.classList.add(`tech-banner-lvl-${activeVisualLevel}`);
+                if (activeVisualLevel >= 4) ranksCard.classList.add('tech-card-holo');
+                if (animateLevelUp) {
+                    void ranksCard.offsetWidth;
+                    ranksCard.classList.add('level-up-celebrate');
+                    setTimeout(() => ranksCard.classList.remove('level-up-celebrate'), 700);
+                }
+            }
+
+            if (ranksFrame) {
+                ranksFrame.classList.remove(...frameClasses);
+                ranksFrame.classList.add(`fx-lvl-${activeVisualLevel}`);
+            }
+
+            if (ranksLabel) ranksLabel.textContent = `${activeMeta.badge} • ${activeMeta.title}`;
+            if (ranksName) ranksName.textContent = currentUser?.name || "Technician";
+            if (ranksMeta) ranksMeta.textContent = `ID #${currentUser?.techId || '001'} • ${tier?.points || 0} XP`;
+
+            if (xpPill) {
+                xpPill.textContent = `LVL ${unlockedMaxLevel} • ${tier?.points || 0} XP`;
+            }
+
+            const pickerEl = document.getElementById('ranks-style-picker');
+            if (pickerEl) {
+                pickerEl.innerHTML = [1, 2, 3, 4, 5].map(lvl => {
+                    const locked = lvl > unlockedMaxLevel;
+                    const isEquipped = lvl === activeVisualLevel;
+                    return `
+                        <button
+                            type="button"
+                            onclick="equipCardStyleLevel(${lvl})"
+                            ${locked ? 'disabled' : ''}
+                            class="py-1.5 px-1 rounded-xl text-[10px] font-extrabold transition ${
+                                isEquipped
+                                    ? 'bg-white text-slate-900 shadow-sm ring-2 ring-cyan-300'
+                                    : locked
+                                        ? 'bg-white/5 text-slate-400 cursor-not-allowed'
+                                        : 'bg-white/15 hover:bg-white/25 text-white cursor-pointer'
+                            }"
+                            title="${locked ? `Unlock at Level ${lvl}` : `Equip Level ${lvl} (${styleMeta[lvl].title})`}"
+                        >
+                            ${locked ? `🔒 L${lvl}` : `Lv.${lvl}`}
+                        </button>
+                    `;
+                }).join('');
+            }
         }
 
-        function testPhoneAlertTone() {
-            unlockAlertAudioContext();
-            playNotificationTone('NEW_JOB');
-            sendDevicePushNotification({
-                title: "SL-SAT Jobs Alert Active",
-                body: "You will hear this tone & get phone notifications when new jobs arrive.",
-                jobId: null,
-                kind: 'NEW_JOB',
-                skipTone: true
-            });
+        function equipCardStyleLevel(lvl) {
+            const tier = getCurrentUserLevelSnapshot();
+            const maxLvl = Math.min(5, Math.max(1, tier?.level || 1));
+            const target = Math.min(maxLvl, Math.max(1, Number(lvl) || 1));
+            equippedCardStyleLevel = target;
+            try {
+                const userKey = (currentUser?.username || currentUser?.email || currentUser?.name || "guest").toLowerCase();
+                const map = JSON.parse(localStorage.getItem(CARD_STYLE_STORAGE_KEY) || "{}");
+                map[userKey] = target;
+                localStorage.setItem(CARD_STYLE_STORAGE_KEY, JSON.stringify(map));
+            } catch (err) {}
+            applyAccountBannerLevelStyle(tier, true);
+            refreshIcons();
         }
 
-        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-                    console.warn("Service Worker registration skipped:", err);
-                });
-            });
+        function closeIosInstallGuideModal() {
+            const modal = document.getElementById("ios-install-modal");
+            modal?.classList.add("hidden");
+            modal?.classList.remove("flex");
         }
 
-        // Safe Chrome / Android PWA Install Prompt Handler
-        let deferredPwaInstallPrompt = null;
+        function dismissIosInstallBanner() {
+            try {
+                localStorage.setItem(IOS_INSTALL_BANNER_DISMISSED_KEY, "1");
+            } catch (err) {}
+            const banner = document.getElementById("ios-install-banner");
+            banner?.classList.add("hidden");
+        }
+
+        function updateIosInstallHelperUI() {
+            const showIos = isIosSafariBrowser() && !isStandalonePwaMode();
+            const btn = document.getElementById("ios-install-btn");
+            if (btn) {
+                btn.classList.toggle("hidden", !showIos);
+                btn.classList.toggle("flex", showIos);
+            }
+
+            let dismissed = false;
+            try {
+                dismissed = localStorage.getItem(IOS_INSTALL_BANNER_DISMISSED_KEY) === "1";
+            } catch (err) {}
+
+            const banner = document.getElementById("ios-install-banner");
+            if (banner) {
+                banner.classList.toggle("hidden", !(showIos && !dismissed));
+            }
+            refreshIcons();
+        }
 
         function updatePwaInstallButtonVisibility() {
             const btn = document.getElementById('pwa-install-btn');
-            if (!btn) return;
-            const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
-            const shouldShow = Boolean(deferredPwaInstallPrompt) && !isStandalone;
-            btn.classList.toggle('hidden', !shouldShow);
-            btn.classList.toggle('flex', shouldShow);
+            const isStandalone = isStandalonePwaMode();
+            if (btn) {
+                const shouldShow = Boolean(deferredPwaInstallPrompt) && !isStandalone;
+                btn.classList.toggle('hidden', !shouldShow);
+                btn.classList.toggle('flex', shouldShow);
+            }
+            updateIosInstallHelperUI();
             refreshIcons();
         }
 
@@ -4216,33 +4391,52 @@
                 }
             });
 
-            const feedSubview = document.getElementById('hub-subview-feed');
-            const myPostedSubview = document.getElementById('hub-subview-my-posted');
-            const titleEl = document.getElementById('feed-section-title');
-            const subtitleEl = document.getElementById('feed-section-subtitle');
+            const isMyPosted = activeBucket === 'MY_POSTED';
+            document.getElementById('hub-subview-feed')?.classList.toggle('hidden', isMyPosted);
+            document.getElementById('hub-subview-my-posted')?.classList.toggle('hidden', !isMyPosted);
 
-            if (activeBucket === 'MY_POSTED') {
-                if (feedSubview) feedSubview.classList.add('hidden');
-                if (myPostedSubview) myPostedSubview.classList.remove('hidden');
-                renderMyPostedJobs();
-            } else {
-                if (myPostedSubview) myPostedSubview.classList.add('hidden');
-                if (feedSubview) feedSubview.classList.remove('hidden');
-                if (titleEl && subtitleEl) {
-                    if (activeBucket === 'PENDING') {
-                        titleEl.innerHTML = `<i data-lucide="layers" class="w-5 h-5 text-[#007AFF]"></i> Pending Jobs (Live Feed)`;
-                        subtitleEl.textContent = "All open jobs ready to assign in your network.";
-                    } else if (activeBucket === 'ASSIGNED') {
-                        titleEl.innerHTML = `<i data-lucide="calendar-check" class="w-5 h-5 text-[#007AFF]"></i> Assigned Jobs`;
-                        subtitleEl.textContent = "Jobs currently in progress or scheduled.";
-                    } else if (activeBucket === 'COMPLETED') {
-                        titleEl.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i> Completed Jobs`;
-                        subtitleEl.textContent = "Completed job log and commission status.";
-                    }
+            const titleEl = document.getElementById('feed-section-title');
+            const subEl = document.getElementById('feed-section-subtitle');
+            if (titleEl && subEl) {
+                if (activeBucket === 'PENDING') {
+                    titleEl.innerHTML = `<i data-lucide="layers" class="w-5 h-5 text-[#007AFF]"></i> Pending Jobs (Live Feed)`;
+                    subEl.textContent = "All open jobs ready to assign in your network.";
+                } else if (activeBucket === 'ASSIGNED') {
+                    titleEl.innerHTML = `<i data-lucide="calendar-check" class="w-5 h-5 text-[#007AFF]"></i> Assigned Jobs`;
+                    subEl.textContent = "Jobs currently assigned to you.";
+                } else if (activeBucket === 'COMPLETED') {
+                    titleEl.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i> Completed Jobs`;
+                    subEl.textContent = "Completed jobs and commission payout status.";
                 }
-                renderJobs();
             }
+
+            renderJobs();
+            renderMyPostedJobs();
             refreshIcons();
+        }
+
+        function setRanksBoardFilter(filterKey) {
+            ranksBoardFilter = ['ALL', 'POSTERS', 'COMPLETERS'].includes(filterKey) ? filterKey : 'ALL';
+            ['ALL', 'POSTERS', 'COMPLETERS'].forEach(k => {
+                const btn = document.getElementById(`ranks-filter-${k.toLowerCase()}`);
+                if (!btn) return;
+                const active = k === ranksBoardFilter;
+                btn.classList.toggle('active', active);
+                btn.classList.toggle('text-slate-600', !active);
+            });
+
+            const xpCard = document.getElementById('ranks-board-xp-card');
+            const compCard = document.getElementById('ranks-board-completed-card');
+            const postCard = document.getElementById('ranks-board-posted-card');
+            if (xpCard) xpCard.classList.toggle('hidden', ranksBoardFilter !== 'ALL');
+            if (compCard) compCard.classList.toggle('hidden', ranksBoardFilter === 'POSTERS');
+            if (postCard) postCard.classList.toggle('hidden', ranksBoardFilter === 'COMPLETERS');
+            renderRanksTab();
+        }
+
+        function handleRanksSearchInput(val) {
+            ranksSearchQuery = (val || "").trim().toLowerCase();
+            renderRanksTab();
         }
 
         function buildTechnicianStats() {
@@ -4256,45 +4450,74 @@
                         name: clean,
                         district: district || "Colombo",
                         completedCount: 0,
-                        postedCount: 0
+                        postedCount: 0,
+                        assignedCount: 0,
+                        deletedCount: 0,
+                        paidCount: 0,
+                        unpaidCount: 0,
+                        reliabilityPct: 100,
+                        xp: 0,
+                        rawXp: 0,
+                        level: 1,
+                        tierTitle: "Rookie Starter"
                     });
                 }
                 return techMap.get(key);
             };
 
+            const nowMs = Date.now();
+            const windowDays = leaderboardPeriod === 'WEEKLY' ? 7 : 30;
+            const cutoffMs = nowMs - (windowDays * 24 * 60 * 60 * 1000);
+            const isInPeriod = (job) => {
+                const raw = job?.createdAt || job?.completedDate || job?.assignedDate;
+                if (!raw) return true;
+                const parsed = Date.parse(raw);
+                if (Number.isNaN(parsed)) return true;
+                return parsed >= cutoffMs;
+            };
+
             getAllActiveTechniciansMerged().forEach(t => ensureEntry(t.name, t.district));
-            jobs.forEach(j => {
+            jobs.filter(isInPeriod).forEach(j => {
                 if (j.postedBy) {
                     const p = ensureEntry(j.postedBy, j.district);
                     if (p) p.postedCount += 1;
+                }
+                if (j.assignedTo && (j.status === 'ASSIGNED' || j.status === 'COMPLETED' || j.status === 'CLOSED')) {
+                    const a = ensureEntry(j.assignedTo, j.district);
+                    if (a) a.assignedCount += 1;
+                }
+                if (j.status === 'DELETED' && (j.deletedBy || j.postedBy)) {
+                    const d = ensureEntry(j.deletedBy || j.postedBy, j.district);
+                    if (d) d.deletedCount += 1;
                 }
                 if (j.status === 'COMPLETED') {
                     const doneName = j.completedBy || j.assignedTo;
                     if (doneName) {
                         const c = ensureEntry(doneName, j.district);
-                        if (c) c.completedCount += 1;
+                        if (c) {
+                            c.completedCount += 1;
+                            if (j.commissionPaid) c.paidCount += 1;
+                            else c.unpaidCount += 1;
+                        }
                     }
                 }
             });
 
-            return Array.from(techMap.values());
-        }
-
-        function computeTechnicianLevel(completedCount, postedCount) {
-            const points = (completedCount * 30) + (postedCount * 20);
-            const tiers = [
-                { level: 1, title: "Rookie Starter", nextTitle: "Bronze Tech", minPts: 0, maxPts: 60 },
-                { level: 2, title: "Bronze Tech", nextTitle: "Silver Tech", minPts: 60, maxPts: 140 },
-                { level: 3, title: "Silver Tech", nextTitle: "Gold Pro", minPts: 140, maxPts: 260 },
-                { level: 4, title: "Gold Pro", nextTitle: "Diamond Master", minPts: 260, maxPts: 420 },
-                { level: 5, title: "Diamond Master", nextTitle: "Max Tier", minPts: 420, maxPts: 420 }
-            ];
-            let currentTier = tiers[0];
-            for (const t of tiers) { if (points >= t.minPts) currentTier = t; }
-            if (currentTier.level === 5) return { ...currentTier, points, pct: 100 };
-            const span = Math.max(1, currentTier.maxPts - currentTier.minPts);
-            const pct = Math.min(100, Math.max(8, Math.round(((points - currentTier.minPts) / span) * 100)));
-            return { ...currentTier, points, pct };
+            return Array.from(techMap.values()).map(entry => {
+                const totalSettledCheck = entry.paidCount + entry.unpaidCount;
+                const reliabilityPct = totalSettledCheck > 0
+                    ? Math.round((entry.paidCount / totalSettledCheck) * 100)
+                    : 100;
+                const tier = computeTechnicianLevel(entry.completedCount, entry.postedCount, entry.assignedCount, 0, entry.deletedCount);
+                return {
+                    ...entry,
+                    reliabilityPct,
+                    xp: tier.points,
+                    rawXp: tier.rawPoints,
+                    level: tier.level,
+                    tierTitle: tier.title
+                };
+            });
         }
 
         function renderSummariesTab() {
@@ -4376,52 +4599,93 @@
         }
 
         function renderRanksTab() {
-            const stats = buildTechnicianStats();
-            const byCompleted = [...stats].sort((a, b) => b.completedCount - a.completedCount || b.postedCount - a.postedCount);
-            const byPosted = [...stats].sort((a, b) => b.postedCount - a.postedCount || b.completedCount - a.completedCount);
+            const allStats = buildTechnicianStats();
+            const stats = ranksSearchQuery
+                ? allStats.filter(p => (p.name || "").toLowerCase().includes(ranksSearchQuery) || (p.district || "").toLowerCase().includes(ranksSearchQuery))
+                : allStats;
+
+            const byXp = [...stats].sort((a, b) => b.xp - a.xp || b.completedCount - a.completedCount || b.postedCount - a.postedCount);
+            const byCompleted = [...stats].sort((a, b) => b.completedCount - a.completedCount || b.xp - a.xp || b.postedCount - a.postedCount);
+            const byPosted = [...stats].sort((a, b) => b.postedCount - a.postedCount || b.xp - a.xp);
             const periodLabel = leaderboardPeriod === 'WEEKLY' ? 'Weekly' : 'Monthly';
             document.getElementById('lb-period-tag-1').textContent = periodLabel;
             document.getElementById('lb-period-tag-2').textContent = periodLabel;
+            const xpTag = document.getElementById('lb-period-tag-xp');
+            if (xpTag) xpTag.textContent = periodLabel;
 
-            const renderRankRows = (items, metricKey, metricSuffix, roleTag) => items.slice(0, 5).map((person, index) => {
-                const rank = index + 1;
-                const isMe = isCurrentUserName(person.name);
-                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-                return `
-                    <div class="p-3.5 rounded-2xl ${isMe ? 'bg-blue-50/90 ring-1 ring-[#007AFF]/30' : 'bg-[#F2F2F7]'} flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="text-base font-extrabold w-7 text-center shrink-0">${medal}</span>
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-900 truncate flex items-center gap-1.5">
-                                    ${renderTouchableTechName(person.name, roleTag)}
-                                    ${isMe ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#007AFF] text-white font-extrabold">YOU</span>` : ''}
-                                </p>
-                                <p class="text-xs text-slate-500 truncate">${person.district}</p>
+            const renderRankRows = (items, metricKey, metricSuffix, roleTag, showReliability = false) => {
+                if (!items.length) return `<p class="text-xs text-slate-500 p-4 rounded-2xl bg-[#F2F2F7]">No matching technicians found.</p>`;
+                return items.slice(0, 8).map((person, index) => {
+                    const rank = index + 1;
+                    const isMe = isCurrentUserName(person.name);
+                    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+                    return `
+                        <div class="p-3.5 rounded-2xl ${isMe ? 'bg-blue-50/90 ring-1 ring-[#007AFF]/30' : 'bg-[#F2F2F7]'} flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="text-base font-extrabold w-7 text-center shrink-0">${medal}</span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-900 truncate flex items-center gap-1.5 flex-wrap">
+                                        ${renderTouchableTechName(person.name, roleTag)}
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-700 font-extrabold">Lv.${person.level} ${person.tierTitle}</span>
+                                        ${isMe ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#007AFF] text-white font-extrabold">YOU</span>` : ''}
+                                    </p>
+                                    <p class="text-xs text-slate-500 truncate">${person.district} • ${person.postedCount}P / ${person.completedCount}C${showReliability ? ` • ${person.reliabilityPct}% Paid` : ''}</p>
+                                </div>
                             </div>
+                            <div class="text-right shrink-0"><span class="text-sm font-extrabold text-slate-900">${person[metricKey] || 0}</span><span class="block text-[11px] font-semibold text-slate-400">${metricSuffix}</span></div>
                         </div>
-                        <div class="text-right shrink-0"><span class="text-sm font-extrabold text-slate-900">${person[metricKey] || 0}</span><span class="block text-[11px] font-semibold text-slate-400">${metricSuffix}</span></div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+            };
 
-            document.getElementById('leaderboard-completed-list').innerHTML = renderRankRows(byCompleted, 'completedCount', 'completed', 'Top Completed Technician');
-            document.getElementById('leaderboard-posted-list').innerHTML = renderRankRows(byPosted, 'postedCount', 'posted', 'Top Job Poster');
+            const xpListEl = document.getElementById('leaderboard-xp-list');
+            if (xpListEl) xpListEl.innerHTML = renderRankRows(byXp, 'xp', 'XP', 'Top Ranked Technician', true);
+            document.getElementById('leaderboard-completed-list').innerHTML = renderRankRows(byCompleted, 'completedCount', 'completed', 'Top Completed Technician', true);
+            document.getElementById('leaderboard-posted-list').innerHTML = renderRankRows(byPosted, 'postedCount', 'posted', 'Top Job Poster', false);
 
-            const myCompleted = jobs.filter(j => j.status === 'COMPLETED' && isCurrentUserName(j.completedBy || j.assignedTo)).length;
-            const myPosted = jobs.filter(j => isCurrentUserName(j.postedBy)).length;
-            const myRankIndex = byCompleted.findIndex(p => isCurrentUserName(p.name));
-            const myRankNum = myRankIndex >= 0 ? myRankIndex + 1 : stats.length;
-            const tier = computeTechnicianLevel(myCompleted, myPosted);
+            const myEntry = allStats.find(p => isCurrentUserName(p.name));
+            const myCompleted = myEntry ? myEntry.completedCount : 0;
+            const myPosted = myEntry ? myEntry.postedCount : 0;
+            const myAssigned = myEntry ? myEntry.assignedCount : 0;
+            const myDeleted = myEntry ? myEntry.deletedCount : 0;
+            const myReliability = myEntry ? myEntry.reliabilityPct : 100;
+            const myRankIndex = [...allStats].sort((a, b) => b.xp - a.xp).findIndex(p => isCurrentUserName(p.name));
+            const myRankNum = myRankIndex >= 0 ? myRankIndex + 1 : allStats.length;
+            const tier = computeTechnicianLevel(myCompleted, myPosted, myAssigned, 0, myDeleted);
 
-            document.getElementById('my-level-badge').innerHTML = `<i data-lucide="award" class="w-3.5 h-3.5"></i> ${tier.title} • Level ${tier.level}`;
+            document.getElementById('my-level-badge').innerHTML = `<i data-lucide="award" class="w-3.5 h-3.5"></i> ${tier.title} • Level ${tier.level} • ${myReliability}% Paid`;
             document.getElementById('my-rank-pill').textContent = `Rank #${myRankNum} (${periodLabel})`;
+            const deltaPill = document.getElementById('my-xp-delta-pill');
+            if (deltaPill) {
+                deltaPill.textContent = `${tier.rawPoints >= 0 ? '+' : ''}${tier.rawPoints} Net XP`;
+                deltaPill.className = `px-3 py-1 rounded-full text-xs font-extrabold ${tier.rawPoints >= 0 ? 'bg-emerald-400/20 text-emerald-200' : 'bg-red-500/30 text-red-200'}`;
+            }
             document.getElementById('my-level-headline').textContent = `${currentUser.name || 'Technician'} — Level ${tier.level} ${tier.title}`;
-            document.getElementById('my-level-subtext').textContent = tier.level === 5 ? "Top-tier network status unlocked! Keep leading by example." : `Complete jobs & share leads to reach ${tier.nextTitle} and climb higher on the ${periodLabel.toLowerCase()} board.`;
+            document.getElementById('my-level-subtext').textContent = tier.level === 5 ? `Top-tier network status unlocked! Keep posting & completing jobs.` : `Post (+30), Assign (+10), Complete (+10) to unlock ${tier.nextTitle}. Avoid Delete (-30) & Unassign (-10).`;
             document.getElementById('my-level-progress-label').textContent = tier.level === 5 ? "Max Level Reached" : `Progress to ${tier.nextTitle}`;
             document.getElementById('my-level-progress-pct').textContent = `${tier.pct}%`;
             document.getElementById('my-level-progress-bar').style.width = `${tier.pct}%`;
-            document.getElementById('my-stat-completed').textContent = myCompleted;
-            document.getElementById('my-stat-posted').textContent = myPosted;
+            const setTextIfExists = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setTextIfExists('my-stat-xp', `${tier.points} XP`);
+            setTextIfExists('my-stat-banner-tier', tier.bannerName);
+            setTextIfExists('my-stat-completed', myCompleted);
+            setTextIfExists('my-stat-posted', myPosted);
+
+            const questEl = document.getElementById('ranks-motivation-quest');
+            if (questEl) {
+                const postGoal = 3;
+                const doneGoal = 3;
+                const postDone = myPosted >= postGoal;
+                const compDone = myCompleted >= doneGoal;
+                questEl.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-full ${postDone ? 'bg-emerald-400/25 text-emerald-200' : 'bg-white/10 text-blue-100'}">${postDone ? '✓' : '○'} Post ${Math.min(myPosted, postGoal)}/${postGoal} Jobs (+90 XP)</span>
+                    <span class="px-2.5 py-1 rounded-full ${compDone ? 'bg-emerald-400/25 text-emerald-200' : 'bg-white/10 text-blue-100'}">${compDone ? '✓' : '○'} Complete ${Math.min(myCompleted, doneGoal)}/${doneGoal} Jobs (+30 XP)</span>
+                `;
+            }
+            applyAccountBannerLevelStyle(tier, false);
             refreshIcons();
         }
 
@@ -4448,7 +4712,7 @@
             document.getElementById('count-completed').textContent = myCompletedJobsList.length;
             const myPostedCountEl = document.getElementById('count-my-posted');
             if (myPostedCountEl) myPostedCountEl.textContent = baseFilteredJobs.filter(j => isCurrentUserName(j.postedBy)).length;
-
+            syncAccountLevelUpState();
             if (activeBucket === 'MY_POSTED') { renderMyPostedJobs(); return; }
 
             const filtered = baseFilteredJobs.filter(j => {
@@ -6065,6 +6329,131 @@
         function markAllNotificationsRead() { notifications.forEach(n => { if (isNotificationForCurrentUser(n)) n.read = true; }); updateNotificationBadges(); renderNotificationsTab(); }
         function clearAllNotifications() { notifications = notifications.filter(n => !isNotificationForCurrentUser(n)); closeNotificationDetail(); updateNotificationBadges(); renderNotificationsTab(); }
 
+        let deferredPwaInstallPrompt = null;
+        const IOS_INSTALL_BANNER_DISMISSED_KEY = "SLSAT_IOS_INSTALL_DISMISSED_V1";
+
+        function isStandalonePwaMode() {
+            return Boolean(
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                window.navigator.standalone === true
+            );
+        }
+
+        function isIosSafariBrowser() {
+            const ua = window.navigator.userAgent || "";
+            const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT/.test(ua);
+            return isIos && isSafari;
+        }
+
+        function openIosInstallGuideModal() {
+            const modal = document.getElementById("ios-install-modal");
+            modal?.classList.remove("hidden");
+            modal?.classList.add("flex");
+            refreshIcons();
+        }
+
+        function updatePhoneNotificationStatusUI() {
+            const btnLabel = document.getElementById('phone-alert-permission-label');
+            const statusText = document.getElementById('phone-push-status-text');
+            const hasNotifApi = typeof Notification !== "undefined";
+            const permission = hasNotifApi ? Notification.permission : "unsupported";
+
+            if (permission === "granted") {
+                if (btnLabel) btnLabel.textContent = "Phone Alerts Enabled";
+                if (statusText) statusText.textContent = "Phone alerts and sound are enabled for new jobs and updates.";
+            } else if (permission === "denied") {
+                if (btnLabel) btnLabel.textContent = "Alerts Blocked in Browser";
+                if (statusText) statusText.textContent = "Notifications are blocked. Enable them in your browser or phone settings.";
+            } else if (permission === "unsupported") {
+                if (btnLabel) btnLabel.textContent = "In-App Alerts Active";
+                if (statusText) statusText.textContent = "Device push is not supported here; Dynamic Island and sound alerts are active.";
+            } else {
+                if (btnLabel) btnLabel.textContent = "Enable Phone Alerts & Tone";
+                if (statusText) statusText.textContent = "Allow alerts so new jobs ring on your phone.";
+            }
+            refreshIcons();
+        }
+
+        function playNotificationTone(kind = 'UPDATE') {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = kind === 'NEW_JOB' ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(kind === 'NEW_JOB' ? 740 : 587.33, ctx.currentTime);
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.26);
+                setTimeout(() => ctx.close().catch(() => {}), 350);
+            } catch (err) {}
+        }
+
+        async function requestPhoneNotificationPermission(showFeedback = true) {
+            if (typeof Notification === "undefined") {
+                updatePhoneNotificationStatusUI();
+                return "unsupported";
+            }
+            let status = Notification.permission;
+            if (status === "default" && typeof Notification.requestPermission === "function") {
+                try {
+                    status = await Notification.requestPermission();
+                } catch (err) {
+                    status = Notification.permission;
+                }
+            }
+            updatePhoneNotificationStatusUI();
+            if (status === "granted") {
+                syncWebPushSubscriptionToSupabase();
+                if (showFeedback) {
+                    playNotificationTone('UPDATE');
+                    showCommissionNotification('Alerts Enabled', 'Phone notifications active', 'You will receive job alerts & tones', null, null);
+                }
+            }
+            return status;
+        }
+
+        function testPhoneAlertTone() {
+            playNotificationTone('NEW_JOB');
+            showCommissionNotification('Test Tone', 'Alert sound played', 'Phone alert audio is working', null, null);
+        }
+
+        async function syncWebPushSubscriptionToSupabase() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                if (!reg?.pushManager || !WEB_PUSH_VAPID_PUBLIC_KEY) return;
+                const existing = await reg.pushManager.getSubscription();
+                if (!existing) return;
+                if (supabaseClient && currentUser?.id) {
+                    await supabaseClient.from("profiles").update({ push_subscription: existing.toJSON() }).eq("id", currentUser.id);
+                }
+            } catch (err) {}
+        }
+
+        function refreshScheduleGoogleCalendarLink(job) {
+            const link = document.getElementById('schedule-gcal-link');
+            if (!link || !job) return;
+            const rawDate = (document.getElementById('schedule-date-input')?.value || job.scheduledDate || "").replace(/-/g, '');
+            const noteText = (document.getElementById('schedule-note-input')?.value || job.scheduledNote || "").trim();
+            if (!rawDate || rawDate.length !== 8) {
+                link.href = "https://calendar.google.com/calendar/render?action=TEMPLATE";
+                return;
+            }
+            const params = new URLSearchParams({
+                action: "TEMPLATE",
+                text: `#${job.id} ${job.title} (${job.town || job.district || ''})`,
+                dates: `${rawDate}/${rawDate}`,
+                details: noteText || job.desc || "SL-SAT Jobs technician visit"
+            });
+            link.href = `https://calendar.google.com/calendar/render?${params.toString()}`;
+        }
+
         /* =====================================================================
          * 14. ASSIGN JOB, DYNAMIC ISLAND TOASTS & WHATSAPP GROUP DISPATCH
          * ===================================================================== */
@@ -6414,6 +6803,7 @@
         renderJobs(); renderMyPostedJobs(); renderAdmin();
         updateNotificationBadges();
         updatePhoneNotificationStatusUI();
+        updatePwaInstallButtonVisibility();
         switchView(!isAuthenticatedSession ? 'auth' : (isAccountPendingApproval() ? 'pending-approval' : (isAdminUser() ? 'admin' : 'tech')));
         refreshIcons();
         restoreSupabaseAuthSession();
