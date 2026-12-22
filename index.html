@@ -1194,6 +1194,16 @@
     <!-- Startup Splash Screen (Apple-inspired, ~4s) -->
     <div id="startup-splash" class="fixed inset-0 z-[999] flex items-center justify-center p-6 select-none">
         <div class="splash-card-anim max-w-xs w-full flex flex-col items-center text-center space-y-4">
+            <!-- 2027 New Year Banner Slot (Above Logo) -->
+            <div id="new-year-2027-banner" class="hidden w-full aspect-[2/1] rounded-2xl overflow-hidden flex items-center justify-center">
+                <img
+                    src="./new-year-2027.png"
+                    alt="2027 New Year Banner"
+                    class="w-full h-full object-contain"
+                    onerror="this.parentElement?.classList.add('hidden');"
+                >
+            </div>
+
             <div class="relative">
                 <div class="splash-glass-tile w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
                     <img
@@ -3340,7 +3350,20 @@
             const myPosted = jobs.filter(j => isCurrentUserName(j.postedBy)).length;
             const myAssigned = jobs.filter(j => (j.status === 'ASSIGNED' || j.status === 'COMPLETED' || j.status === 'CLOSED') && isCurrentUserName(j.assignedTo)).length;
             const myDeleted = jobs.filter(j => j.status === 'DELETED' && isCurrentUserName(j.deletedBy || j.postedBy)).length;
-            return computeTechnicianLevel(myCompleted, myPosted, myAssigned, 0, myDeleted);
+            const baseTier = computeTechnicianLevel(myCompleted, myPosted, myAssigned, 0, myDeleted);
+
+            // Admin (nethum.induwara@gmail.com) always keeps Level 5 unlocked even when XP is 0
+            if (isAdminUser() && (currentUser?.email || "").trim().toLowerCase() === ADMIN_EMAIL) {
+                return {
+                    ...baseTier,
+                    level: 5,
+                    title: "Diamond Master",
+                    bannerName: "Aurora Legend",
+                    nextTitle: "Max Tier",
+                    pct: 100
+                };
+            }
+            return baseTier;
         }
 
         function syncAccountLevelUpState() {
@@ -3433,7 +3456,6 @@
             const bannerClasses = ['tech-banner-lvl-1', 'tech-banner-lvl-2', 'tech-banner-lvl-3', 'tech-banner-lvl-4', 'tech-banner-lvl-5'];
             const frameClasses = ['fx-lvl-1', 'fx-lvl-2', 'fx-lvl-3', 'fx-lvl-4', 'fx-lvl-5'];
 
-            // If a level-up just occurred, force-sync equipped style to the new unlocked level
             if (animateLevelUp) {
                 equippedCardStyleLevel = unlockedMaxLevel;
             }
@@ -4651,7 +4673,7 @@
             const myReliability = myEntry ? myEntry.reliabilityPct : 100;
             const myRankIndex = [...allStats].sort((a, b) => b.xp - a.xp).findIndex(p => isCurrentUserName(p.name));
             const myRankNum = myRankIndex >= 0 ? myRankIndex + 1 : allStats.length;
-            const tier = computeTechnicianLevel(myCompleted, myPosted, myAssigned, 0, myDeleted);
+            const tier = getCurrentUserLevelSnapshot();
 
             document.getElementById('my-level-badge').innerHTML = `<i data-lucide="award" class="w-3.5 h-3.5"></i> ${tier.title} • Level ${tier.level} • ${myReliability}% Paid`;
             document.getElementById('my-rank-pill').textContent = `Rank #${myRankNum} (${periodLabel})`;
@@ -6778,6 +6800,19 @@
         function initStartupSplash() {
             const splash = document.getElementById('startup-splash');
             if (!splash) return;
+
+            // Show 2027 New Year banner only from January 1st to January 7th, 2027
+            const nyBanner = document.getElementById('new-year-2027-banner');
+            if (nyBanner) {
+                const now = new Date();
+                const isNewYearWindow =
+                    now.getFullYear() === 2027 &&
+                    now.getMonth() === 0 && // January (0-indexed)
+                    now.getDate() >= 1 &&
+                    now.getDate() <= 7;
+                nyBanner.classList.toggle('hidden', !isNewYearWindow);
+            }
+
             const hideSplash = () => {
                 splash.classList.add('splash-hide');
                 setTimeout(() => {
