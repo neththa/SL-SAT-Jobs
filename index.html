@@ -1228,6 +1228,64 @@
             background: rgba(224, 242, 254, 0.95);
             box-shadow: 0 0 6px rgba(14, 165, 233, 0.25);
         }
+
+        /* =====================================================================
+         * Safe UI/UX Polish & Accessibility (v2)
+         * ===================================================================== */
+        button,
+        a,
+        [role="button"] {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :focus-visible {
+            outline: 2px solid #007AFF;
+            outline-offset: 2px;
+        }
+
+        #count-pending,
+        #count-assigned,
+        #count-completed,
+        #count-my-posted,
+        #my-stat-xp,
+        #my-stat-completed,
+        #my-stat-posted,
+        #my-level-progress-pct {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .apple-card h4,
+        .apple-card h3 {
+            text-wrap: balance;
+        }
+
+        /* Subtle card press feedback on interactive cards */
+        .apple-card[role="button"]:active {
+            transform: scale(0.99);
+        }
+
+        /* Dynamic Island error notification accent (light + dark) */
+        .dynamic-island-search.is-notifying.is-error {
+            box-shadow: 0 18px 42px -10px rgba(220, 38, 38, 0.35), 0 0 0 1.5px rgba(239, 68, 68, 0.45);
+        }
+        .dynamic-island-search.is-notifying.is-error #island-notif-badge {
+            color: #DC2626;
+        }
+        html.dark-mode .dynamic-island-search.is-notifying.is-error #island-notif-badge {
+            color: #F87171;
+        }
+
+        /* Respect user motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            .animate-apple-in,
+            .island-notif-reveal,
+            .christmas-snowflake,
+            .level-banner-shimmer::after {
+                animation: none !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-0 selection:bg-blue-500 selection:text-white">
@@ -3123,9 +3181,88 @@
             "Vavuniya"
         ];
 
-        function refreshIcons() {
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function escapeAttr(value) {
+            return escapeHtml(value);
+        }
+
+        function safeMediaUrl(rawUrl) {
+            const url = String(rawUrl || "").trim();
+            if (!url) return "";
+            if (/^(https?:\/\/|blob:|data:image\/|data:application\/pdf|\.?\/)/i.test(url)) {
+                return url;
+            }
+            return "";
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            const clean = String(base64String || "").trim();
+            const padding = "=".repeat((4 - (clean.length % 4)) % 4);
+            const base64 = (clean + padding).replace(/-/g, "+").replace(/_/g, "/");
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        function registerServiceWorker() {
+            if (!("serviceWorker" in navigator)) return;
+            const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+            if (location.protocol !== "https:" && !isLocal) return;
+            const doRegister = () => {
+                navigator.serviceWorker.register("./sw.js", { scope: "./" })
+                    .then(() => {
+                        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+                            syncWebPushSubscriptionToSupabase();
+                        }
+                    })
+                    .catch((err) => {
+                        console.warn("Service worker registration skipped:", err);
+                    });
+            };
+            if (document.readyState === "complete") doRegister();
+            else window.addEventListener("load", doRegister, { once: true });
+        }
+
+        function notifySupabaseError(actionLabel, error, options = {}) {
+            const rawMsg = error?.message || (typeof error === "string" ? error : "Connection or permission issue.");
+            console.warn(`Supabase ${actionLabel} failed:`, error);
+            const shortMsg = String(rawMsg).length > 90 ? `${String(rawMsg).slice(0, 87)}...` : String(rawMsg);
+            const shouldResync = options.resync !== false;
+            const retryFn = () => {
+                dismissCommissionAlert();
+                if (typeof options.onRetry === "function") options.onRetry();
+                else {
+                    syncJobsWithSupabase();
+                    syncProfilesWithSupabase();
+                }
+            };
+            showCommissionNotification("Sync Failed", actionLabel, shortMsg, "Retry Sync", retryFn, { isError: true });
+            if (shouldResync && supabaseClient) {
+                if (options.table === "profiles") syncProfilesWithSupabase();
+                else syncJobsWithSupabase();
+            }
+        }
+
+        function refreshIcons(root = null) {
             try {
-                if (window.lucide && typeof window.lucide.createIcons === "function") {
+                if (!window.lucide || typeof window.lucide.createIcons !== "function") return;
+                const scope = root && typeof root.querySelectorAll === "function" ? root : document;
+                const pending = scope.querySelectorAll("i[data-lucide]");
+                if (!pending || pending.length === 0) return;
+                if (scope !== document) {
+                    window.lucide.createIcons({ root: scope });
+                } else {
                     window.lucide.createIcons();
                 }
             } catch (err) {
@@ -3784,7 +3921,7 @@
             const badgeEl = document.getElementById('tech-card-badge');
 
             if (nameEl) nameEl.textContent = currentUser.name || "Technician";
-            if (areaEl) areaEl.innerHTML = `<i data-lucide="map-pin" class="w-4 h-4"></i> ${currentUser.area || currentUser.district || "Service Area"}`;
+            if (areaEl) areaEl.innerHTML = `<i data-lucide="map-pin" class="w-4 h-4"></i> ${escapeHtml(currentUser.area || currentUser.district || "Service Area")}`;
             if (idEl) idEl.textContent = currentUser.techId ? formatSequentialNumber(parseSequentialNumber(currentUser.techId) || 1, 3) : "001";
             if (badgeEl) badgeEl.textContent = currentUser.status === "pending" ? "Pending Approval" : (hasAdminAccess() ? "Admin • Verified" : "Verified Technician");
 
@@ -3937,10 +4074,14 @@
         function renderTouchableTechName(name, roleLabel = "Technician", jobId = null, extraClass = "") {
             const cleanName = (name || "").trim();
             if (!cleanName) return `<span class="text-slate-400">Unassigned</span>`;
-            const encodedName = encodeURIComponent(cleanName);
-            const encodedRole = encodeURIComponent(roleLabel);
-            const encodedJob = encodeURIComponent(jobId || "");
-            return `<button type="button" onclick="event.stopPropagation(); openTechnicianProfileByName('${encodedName}', '${encodedRole}', '${encodedJob}')" class="tech-touch-link ${extraClass}" title="Tap to view ${cleanName}'s profile"><span>${cleanName}</span><i data-lucide="user-circle-2" class="w-3 h-3 shrink-0 opacity-80"></i></button>`;
+            const encArg = (v) => encodeURIComponent(String(v ?? "")).replace(/'/g, "%27");
+            const encodedName = encArg(cleanName);
+            const encodedRole = encArg(roleLabel);
+            const encodedJob = encArg(jobId || "");
+            const safeName = escapeHtml(cleanName);
+            const safeTitle = escapeAttr(`Tap to view ${cleanName}'s profile`);
+            const safeClass = escapeAttr(extraClass);
+            return `<button type="button" onclick="event.stopPropagation(); openTechnicianProfileByName('${escapeAttr(encodedName)}', '${escapeAttr(encodedRole)}', '${escapeAttr(encodedJob)}')" class="tech-touch-link ${safeClass}" title="${safeTitle}"><span>${safeName}</span><i data-lucide="user-circle-2" class="w-3 h-3 shrink-0 opacity-80"></i></button>`;
         }
 
         function resolveTechnicianProfileByName(name, contextJob = null) {
@@ -4617,7 +4758,7 @@
                 return `
                     <div class="space-y-1">
                         <div class="flex items-center justify-between text-xs font-bold">
-                            <span class="text-slate-800 flex items-center gap-2">${distName} ${tag}</span>
+                            <span class="text-slate-800 flex items-center gap-2">${escapeHtml(distName)} ${tag}</span>
                             <span class="text-slate-500">${count} ${count === 1 ? 'job' : 'jobs'}</span>
                         </div>
                         <div class="w-full h-2.5 rounded-full bg-[#F2F2F7] overflow-hidden">
@@ -4639,7 +4780,7 @@
                 const sharePct = totalJobs > 0 ? Math.round((count / totalJobs) * 100) : 0;
                 return `
                     <div class="space-y-1">
-                        <div class="flex items-center justify-between text-xs font-bold"><span class="text-slate-800">${typeName}</span><span class="text-slate-500">${count} (${sharePct}%)</span></div>
+                        <div class="flex items-center justify-between text-xs font-bold"><span class="text-slate-800">${escapeHtml(typeName)}</span><span class="text-slate-500">${count} (${sharePct}%)</span></div>
                         <div class="w-full h-2 rounded-full bg-[#F2F2F7] overflow-hidden"><div class="h-full rounded-full ${typeColors[idx % typeColors.length]}" style="width: ${pct}%"></div></div>
                     </div>
                 `;
@@ -4660,7 +4801,7 @@
                 `;
             }).join('');
 
-            refreshIcons();
+            refreshIcons(document.getElementById('view-summaries'));
         }
 
         function renderRanksTab() {
@@ -4691,10 +4832,10 @@
                                 <div class="min-w-0">
                                     <p class="text-sm font-bold text-slate-900 truncate flex items-center gap-1.5 flex-wrap">
                                         ${renderTouchableTechName(person.name, roleTag)}
-                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-700 font-extrabold">Lv.${person.level} ${person.tierTitle}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-700 font-extrabold">Lv.${escapeHtml(person.level)} ${escapeHtml(person.tierTitle)}</span>
                                         ${isMe ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#007AFF] text-white font-extrabold">YOU</span>` : ''}
                                     </p>
-                                    <p class="text-xs text-slate-500 truncate">${person.district} • ${person.postedCount}P / ${person.completedCount}C${showReliability ? ` • ${person.reliabilityPct}% Paid` : ''}</p>
+                                    <p class="text-xs text-slate-500 truncate">${escapeHtml(person.district)} • ${person.postedCount}P / ${person.completedCount}C${showReliability ? ` • ${person.reliabilityPct}% Paid` : ''}</p>
                                 </div>
                             </div>
                             <div class="text-right shrink-0"><span class="text-sm font-extrabold text-slate-900">${person[metricKey] || 0}</span><span class="block text-[11px] font-semibold text-slate-400">${metricSuffix}</span></div>
@@ -4718,7 +4859,7 @@
             const myRankNum = myRankIndex >= 0 ? myRankIndex + 1 : allStats.length;
             const tier = getCurrentUserLevelSnapshot();
 
-            document.getElementById('my-level-badge').innerHTML = `<i data-lucide="award" class="w-3.5 h-3.5"></i> ${tier.title} • Level ${tier.level} • ${myReliability}% Paid`;
+            document.getElementById('my-level-badge').innerHTML = `<i data-lucide="award" class="w-3.5 h-3.5"></i> ${escapeHtml(tier.title)} • Level ${escapeHtml(tier.level)} • ${myReliability}% Paid`;
             document.getElementById('my-rank-pill').textContent = `Rank #${myRankNum} (${periodLabel})`;
             const deltaPill = document.getElementById('my-xp-delta-pill');
             if (deltaPill) {
@@ -4751,7 +4892,7 @@
                 `;
             }
             applyAccountBannerLevelStyle(tier, false);
-            refreshIcons();
+            refreshIcons(document.getElementById('view-ranks'));
         }
 
         function renderJobs() {
@@ -4805,17 +4946,17 @@
                     const highPriorityTag = isUnpaid ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 inline-flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i> High Priority</span>` : '';
 
                     return `
-                    <div onclick="openCompletedModal('${job.id}')" role="button" tabindex="0" class="apple-card px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer animate-apple-in hover:ring-2 hover:ring-[#007AFF]/40 ${isUnpaid ? 'completed-card-unpaid' : 'completed-card-paid'}" style="animation-delay: ${idx * 40}ms">
+                    <div onclick="openCompletedModal('${escapeAttr(job.id)}')" role="button" tabindex="0" class="apple-card px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer animate-apple-in hover:ring-2 hover:ring-[#007AFF]/40 ${isUnpaid ? 'completed-card-unpaid' : 'completed-card-paid'}" style="animation-delay: ${idx * 40}ms">
                         <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${job.jobType}</span><span class="text-[11px] font-bold text-slate-400">#${job.id}</span>${highPriorityTag}${paidBadge}</div>
-                            <h4 class="text-sm font-bold text-slate-900 truncate">${job.title}</h4>
-                            <p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span class="font-semibold text-slate-700">${job.town}, ${job.district}</span><span>•</span><span class="inline-flex items-center gap-1">Done by: ${renderTouchableTechName(doneBy, 'Completed By Technician', job.id, 'text-emerald-700')}</span></p>
-                            <p class="text-[10px] text-slate-400 flex items-center flex-wrap gap-1"><span class="inline-flex items-center gap-1">Posted by: ${renderTouchableTechName(job.postedBy, 'Job Poster', job.id, 'text-slate-600')}</span><span>• ${job.completedDate || 'Completed'}${!job.commissionSlip && isUnpaid ? ' • Slip pending' : ''}</span></p>
+                            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${escapeHtml(job.jobType)}</span><span class="text-[11px] font-bold text-slate-400 tabular-nums">#${escapeHtml(job.id)}</span>${highPriorityTag}${paidBadge}</div>
+                            <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(job.title)}</h4>
+                            <p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span class="font-semibold text-slate-700">${escapeHtml(job.town)}, ${escapeHtml(job.district)}</span><span>•</span><span class="inline-flex items-center gap-1">Done by: ${renderTouchableTechName(doneBy, 'Completed By Technician', job.id, 'text-emerald-700')}</span></p>
+                            <p class="text-[10px] text-slate-400 flex items-center flex-wrap gap-1"><span class="inline-flex items-center gap-1">Posted by: ${renderTouchableTechName(job.postedBy, 'Job Poster', job.id, 'text-slate-600')}</span><span>• ${escapeHtml(job.completedDate || 'Completed')}${!job.commissionSlip && isUnpaid ? ' • Slip pending' : ''}</span></p>
                         </div>
                         <div class="flex flex-col items-end gap-1.5 shrink-0"><span class="w-8 h-8 rounded-xl ${isUnpaid ? 'bg-red-50 text-red-600' : 'bg-[#F2F2F7] text-[#007AFF]'} flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></span></div>
                     </div>`;
                 }).join('');
-                refreshIcons();
+                refreshIcons(container);
                 return;
             }
 
@@ -4830,49 +4971,49 @@
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${job.jobType}</span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${escapeHtml(job.jobType)}</span>
                                 ${isScheduled ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 inline-flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3 h-3"></i> Scheduled</span>` : ''}
                                 ${job.urgent ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600">Urgent</span>` : ''}
                             </div>
-                            <span class="text-xs font-semibold text-slate-400">#${job.id}</span>
+                            <span class="text-xs font-semibold text-slate-400 tabular-nums">#${escapeHtml(job.id)}</span>
                         </div>
                         <div>
-                            <h4 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">${job.title}</h4>
-                            <p class="text-xs font-semibold text-slate-600 mt-1 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#007AFF]"></i> ${job.town}, ${job.district}</p>
+                            <h4 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">${escapeHtml(job.title)}</h4>
+                            <p class="text-xs font-semibold text-slate-600 mt-1 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#007AFF]"></i> ${escapeHtml(job.town)}, ${escapeHtml(job.district)}</p>
                             <p class="text-xs text-slate-500 mt-1 flex items-center flex-wrap gap-1"><span>Posted by:</span>${renderTouchableTechName(job.postedBy, 'Job Poster', job.id)}</p>
                             ${job.assignedTo ? `<p class="text-xs text-slate-500 mt-0.5 flex items-center flex-wrap gap-1"><span>Taken by:</span> ${renderTouchableTechName(job.assignedTo, 'Assigned Technician', job.id)}</p>` : ''}
                         </div>
-                        <p class="text-sm text-slate-600 leading-snug">${job.desc || 'No additional notes provided.'}</p>
+                        <p class="text-sm text-slate-600 leading-snug">${escapeHtml(job.desc || 'No additional notes provided.')}</p>
                     </div>
                     <div class="pt-2.5 border-t border-slate-100">
                         ${isPending ? `
-                            <div class="flex items-center justify-between mb-2.5 text-xs text-slate-500"><span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Phone: ${formatCustomerPhoneForViewer(job)}</span><span class="text-amber-600 font-bold">Pending</span></div>
-                            <button type="button" onclick="assignJob('${job.id}')" class="apple-btn w-full py-2.5 px-4 bg-[#007AFF] hover:bg-[#0066D6] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-blue-500/20"><i data-lucide="user-check" class="w-4 h-4"></i> Assign</button>
+                            <div class="flex items-center justify-between mb-2.5 text-xs text-slate-500"><span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Phone: ${escapeHtml(formatCustomerPhoneForViewer(job))}</span><span class="text-amber-600 font-bold">Pending</span></div>
+                            <button type="button" onclick="assignJob('${escapeAttr(job.id)}')" class="apple-btn w-full py-2.5 px-4 bg-[#007AFF] hover:bg-[#0066D6] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-blue-500/20"><i data-lucide="user-check" class="w-4 h-4"></i> Assign</button>
                         ` : ''}
                         ${isAssigned ? `
                             <div class="p-3 rounded-2xl ${isScheduled ? 'bg-indigo-50/85' : 'bg-blue-50/80'} space-y-1.5 mb-2.5">
                                 <div class="text-xs font-bold text-slate-900 flex items-center justify-between gap-2"><span>Status:</span><span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isScheduled ? 'bg-indigo-600 text-white' : 'bg-blue-100 text-[#007AFF]'}">${isScheduled ? 'Scheduled' : 'Assigned'}</span></div>
-                                <div class="text-xs font-bold text-slate-900 flex items-center justify-between"><span>Customer Unlocked:</span><span>${job.custName}</span></div>
-                                <div class="text-xs ${isScheduled ? 'text-indigo-700 font-bold' : 'text-slate-500'} flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 ${isScheduled ? 'text-indigo-600' : 'text-[#007AFF]'}"></i> ${job.schedule}</div>
+                                <div class="text-xs font-bold text-slate-900 flex items-center justify-between"><span>Customer Unlocked:</span><span>${escapeHtml(job.custName)}</span></div>
+                                <div class="text-xs ${isScheduled ? 'text-indigo-700 font-bold' : 'text-slate-500'} flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 ${isScheduled ? 'text-indigo-600' : 'text-[#007AFF]'}"></i> ${escapeHtml(job.schedule)}</div>
                                 ${canViewCustomerPhone(job) && job.custPhone ? `
-                                    <a href="tel:${job.custPhone.replace(/[^0-9+]/g, '')}" class="apple-btn w-full py-2 px-3 bg-white text-[#007AFF] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call ${job.custPhone}</a>
+                                    <a href="tel:${escapeAttr(String(job.custPhone).replace(/[^0-9+]/g, ''))}" class="apple-btn w-full py-2 px-3 bg-white text-[#007AFF] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call ${escapeHtml(job.custPhone)}</a>
                                 ` : `<div class="w-full py-2 px-3 bg-white/80 text-slate-500 text-xs font-bold rounded-2xl flex items-center justify-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i> Phone: Hidden</div>`}
                             </div>
                             ${isMyAssignedJob ? `
                                 <div class="space-y-1.5">
                                     <div class="grid grid-cols-3 gap-1.5">
-                                        <button type="button" onclick="unassignJob('${job.id}')" class="apple-btn py-2 px-1.5 bg-[#F2F2F7] hover:bg-slate-200/90 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Unassign</span></button>
-                                        <button type="button" onclick="openScheduleJobModal('${job.id}')" class="apple-btn py-2 px-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Schedule</span></button>
-                                        <button type="button" onclick="completeJob('${job.id}')" class="apple-btn py-2 px-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm"><i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Complete</span></button>
+                                        <button type="button" onclick="unassignJob('${escapeAttr(job.id)}')" class="apple-btn py-2 px-1.5 bg-[#F2F2F7] hover:bg-slate-200/90 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Unassign</span></button>
+                                        <button type="button" onclick="openScheduleJobModal('${escapeAttr(job.id)}')" class="apple-btn py-2 px-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Schedule</span></button>
+                                        <button type="button" onclick="completeJob('${escapeAttr(job.id)}')" class="apple-btn py-2 px-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm"><i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Complete</span></button>
                                     </div>
-                                    <button type="button" onclick="openCloseJobModal('${job.id}')" class="apple-btn w-full py-2 px-3 bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-red-500/20"><i data-lucide="x-octagon" class="w-3.5 h-3.5 shrink-0"></i><span>Close Job (Customer Cancelled)</span></button>
+                                    <button type="button" onclick="openCloseJobModal('${escapeAttr(job.id)}')" class="apple-btn w-full py-2 px-3 bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-red-500/20"><i data-lucide="x-octagon" class="w-3.5 h-3.5 shrink-0"></i><span>Close Job (Customer Cancelled)</span></button>
                                 </div>
                             ` : `<div class="text-center text-[11px] font-semibold text-slate-500 py-1.5 bg-[#F2F2F7] rounded-xl flex items-center justify-center gap-1"><span>Assigned to</span>${renderTouchableTechName(job.assignedTo || 'Technician', 'Assigned Technician', job.id)}</div>`}
                         ` : ''}
                     </div>
                 </div>`;
             }).join('');
-            refreshIcons();
+            refreshIcons(container);
         }
 
         function renderMyPostedJobs() {
@@ -4912,36 +5053,36 @@
                 <div class="apple-card p-4 space-y-3 animate-apple-in ${(isClosed || isDeleted) ? 'border-l-4 border-red-500 opacity-85' : ''}" style="animation-delay: ${idx * 50}ms">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-bold text-[#007AFF]">#${job.id}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusColor}">${job.status}</span></div>
-                            <h4 class="text-base font-bold text-slate-900 mt-1">${job.title}</h4>
-                            <p class="text-xs text-slate-500">${job.town}, ${job.district}</p>
+                            <div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-bold text-[#007AFF] tabular-nums">#${escapeHtml(job.id)}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusColor}">${escapeHtml(job.status)}</span></div>
+                            <h4 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(job.title)}</h4>
+                            <p class="text-xs text-slate-500">${escapeHtml(job.town)}, ${escapeHtml(job.district)}</p>
                         </div>
                         <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
                             ${isDeleted ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">DELETED</span>`
                                 : isClosed ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">CLOSED</span>`
                                 : showPaymentStatus ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold ${paymentBadgeClass}">${isPaid ? 'PAID' : 'UNPAID'}</span>`
                                 : `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">AWAITING CLAIM</span>`}
-                            ${isPending ? `<button type="button" onclick="openEditJobModal('${job.id}')" class="apple-btn px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#007AFF] border border-blue-200/80 text-xs font-bold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit</button>` : ''}
+                            ${isPending ? `<button type="button" onclick="openEditJobModal('${escapeAttr(job.id)}')" class="apple-btn px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#007AFF] border border-blue-200/80 text-xs font-bold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit</button>` : ''}
                         </div>
                     </div>
-                    ${isDeleted ? `<div class="p-3 rounded-2xl bg-red-50/90 border border-red-200/80 space-y-1 text-xs"><span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600 block">Deleted Reason (Reported to Admin)</span><p class="text-slate-800 font-semibold">${job.deletedReason || 'Deleted by job poster.'}</p><p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span>Deleted by</span>${renderTouchableTechName(job.deletedBy || job.postedBy || 'Technician', 'Deleting Technician', job.id, 'text-slate-700')}${job.deletedDate ? `<span>• ${job.deletedDate}</span>` : ''}</p></div>` : ''}
-                    ${isClosed ? `<div class="p-3 rounded-2xl bg-red-50/90 border border-red-200/80 space-y-1 text-xs"><span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600 block">Closed Reason</span><p class="text-slate-800 font-semibold">${job.closedReason || 'Customer cancelled the job.'}</p><p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span>Closed by</span>${renderTouchableTechName(job.closedBy || 'Technician', 'Closing Technician', job.id, 'text-slate-700')}${job.closedDate ? `<span>• ${job.closedDate}</span>` : ''}</p></div>` : ''}
+                    ${isDeleted ? `<div class="p-3 rounded-2xl bg-red-50/90 border border-red-200/80 space-y-1 text-xs"><span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600 block">Deleted Reason (Reported to Admin)</span><p class="text-slate-800 font-semibold">${escapeHtml(job.deletedReason || 'Deleted by job poster.')}</p><p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span>Deleted by</span>${renderTouchableTechName(job.deletedBy || job.postedBy || 'Technician', 'Deleting Technician', job.id, 'text-slate-700')}${job.deletedDate ? `<span>• ${escapeHtml(job.deletedDate)}</span>` : ''}</p></div>` : ''}
+                    ${isClosed ? `<div class="p-3 rounded-2xl bg-red-50/90 border border-red-200/80 space-y-1 text-xs"><span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600 block">Closed Reason</span><p class="text-slate-800 font-semibold">${escapeHtml(job.closedReason || 'Customer cancelled the job.')}</p><p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span>Closed by</span>${renderTouchableTechName(job.closedBy || 'Technician', 'Closing Technician', job.id, 'text-slate-700')}${job.closedDate ? `<span>• ${escapeHtml(job.closedDate)}</span>` : ''}</p></div>` : ''}
                     <div class="p-3 rounded-2xl bg-[#F2F2F7] space-y-1.5 text-xs">
                         <div class="flex justify-between items-center gap-2"><span class="text-slate-400 font-semibold">Taken By</span><span>${takenByName ? renderTouchableTechName(takenByName, 'Assigned / Completing Technician', job.id, 'text-slate-900') : '<span class="text-slate-500 font-semibold">Waiting for technician...</span>'}</span></div>
-                        <div class="flex justify-between gap-2"><span class="text-slate-400 font-semibold">Taken Date</span><span class="text-slate-700 font-semibold">${job.assignedDate || '-'}</span></div>
-                        <div class="flex justify-between gap-2"><span class="text-slate-400 font-semibold">${isClosed ? 'Closed Date' : 'Completed Date'}</span><span class="${isClosed ? 'text-red-600' : 'text-emerald-700'} font-bold">${isClosed ? (job.closedDate || 'Closed') : (job.completedDate || 'Not completed yet')}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-400 font-semibold">Taken Date</span><span class="text-slate-700 font-semibold">${escapeHtml(job.assignedDate || '-')}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-400 font-semibold">${isClosed ? 'Closed Date' : 'Completed Date'}</span><span class="${isClosed ? 'text-red-600' : 'text-emerald-700'} font-bold">${escapeHtml(isClosed ? (job.closedDate || 'Closed') : (job.completedDate || 'Not completed yet'))}</span></div>
                     </div>
-                    ${!isClosed ? (job.commissionSlip ? `
+                    ${!isClosed ? (job.commissionSlip && safeMediaUrl(job.commissionSlip) ? `
                         <div class="space-y-1.5">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1"><i data-lucide="receipt" class="w-3.5 h-3.5"></i> ${isPdfSlipSource(job.commissionSlip) ? 'PDF Transfer Receipt Attached' : 'Transfer Receipt Attached'}</span>
                             ${isPdfSlipSource(job.commissionSlip)
-                                ? `<div onclick="event.stopPropagation(); openSlipInNewTab(${JSON.stringify(job.commissionSlip)})" role="button" tabindex="0" class="p-3 rounded-2xl bg-blue-50/90 border border-blue-200 flex items-center justify-between gap-2 cursor-pointer hover:bg-blue-100/70 transition"><div class="flex items-center gap-2 min-w-0"><i data-lucide="file-text" class="w-4 h-4 text-red-600 shrink-0"></i><span class="text-xs font-bold text-slate-800 truncate">Bank Transfer Receipt (PDF)</span></div><span class="text-[11px] font-extrabold text-[#007AFF] shrink-0">Open PDF</span></div>`
-                                : `<img src="${job.commissionSlip}" alt="Transfer slip" onclick="openCompletedModal('${job.id}')" class="w-full h-32 object-cover rounded-2xl border border-slate-200 cursor-pointer bg-slate-50">`}
+                                ? `<div data-slip-url="${escapeAttr(safeMediaUrl(job.commissionSlip))}" onclick="event.stopPropagation(); openSlipInNewTab(this.dataset.slipUrl)" role="button" tabindex="0" class="p-3 rounded-2xl bg-blue-50/90 border border-blue-200 flex items-center justify-between gap-2 cursor-pointer hover:bg-blue-100/70 transition"><div class="flex items-center gap-2 min-w-0"><i data-lucide="file-text" class="w-4 h-4 text-red-600 shrink-0"></i><span class="text-xs font-bold text-slate-800 truncate">Bank Transfer Receipt (PDF)</span></div><span class="text-[11px] font-extrabold text-[#007AFF] shrink-0">Open PDF</span></div>`
+                                : `<img src="${escapeAttr(safeMediaUrl(job.commissionSlip))}" alt="Transfer slip" onclick="openCompletedModal('${escapeAttr(job.id)}')" class="w-full h-32 object-cover rounded-2xl border border-slate-200 cursor-pointer bg-slate-50">`}
                         </div>
                     ` : `<p class="text-[11px] text-slate-400 italic">No bank transfer receipt uploaded yet.</p>`) : ''}
                 </div>`;
             }).join('');
-            refreshIcons();
+            refreshIcons(container);
         }
 
         /* =====================================================================
@@ -4985,8 +5126,9 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ status: "PENDING", schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
-                } catch (err) { console.warn("Supabase unassign request failed:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ status: "PENDING", schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
+                    if (error) notifySupabaseError(`Unassign Job #${job.id}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Unassign Job #${job.id}`, err, { table: "jobs" }); }
             }
         }
 
@@ -5044,8 +5186,9 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
-                } catch (err) { console.warn("Supabase schedule request failed:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
+                    if (error) notifySupabaseError(`Schedule Job #${job.id}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Schedule Job #${job.id}`, err, { table: "jobs" }); }
             }
         }
 
@@ -5094,8 +5237,9 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ status: "CLOSED", schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
-                } catch (err) { console.warn("Supabase close job request failed:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ status: "CLOSED", schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
+                    if (error) notifySupabaseError(`Close Job #${job.id}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Close Job #${job.id}`, err, { table: "jobs" }); }
             }
         }
 
@@ -5335,8 +5479,9 @@
 
             if (supabaseClient) {
                 try {
-                    await supabaseClient.from("jobs").update({ job_type: job.jobType, service_nature: job.serviceNature, title: job.title, description: job.desc, district: job.district, town: job.town, cust_phone: job.custPhone }).eq("id", job.id);
-                } catch (err) { console.warn("Supabase edit job request failed:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ job_type: job.jobType, service_nature: job.serviceNature, title: job.title, description: job.desc, district: job.district, town: job.town, cust_phone: job.custPhone }).eq("id", job.id);
+                    if (error) notifySupabaseError(`Edit Job #${job.id}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Edit Job #${job.id}`, err, { table: "jobs" }); }
             }
         }
 
@@ -5382,8 +5527,9 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ status: "DELETED", schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
-                } catch (err) { console.warn("Supabase delete job request failed:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ status: "DELETED", schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
+                    if (error) notifySupabaseError(`Delete Job #${job.id}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Delete Job #${job.id}`, err, { table: "jobs" }); }
             }
         }
 
@@ -5500,7 +5646,11 @@
 
                 if (supabaseClient) {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ poster_bank: dbRow.poster_bank }).eq("id", job.id);
+                    const { error } = await supabaseClient.from("jobs").update({ poster_bank: dbRow.poster_bank }).eq("id", job.id);
+                    if (error) {
+                        notifySupabaseError(`Save Receipt #${job.id}`, error, { table: "jobs" });
+                        return;
+                    }
                 }
 
                 renderJobs();
@@ -5543,8 +5693,9 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ status: "COMPLETED", completed_date: job.completedDate, schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
-                } catch (err) { console.warn("Supabase complete update warning:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ status: "COMPLETED", completed_date: job.completedDate, schedule: job.schedule, poster_bank: dbRow.poster_bank }).eq("id", job.id);
+                    if (error) notifySupabaseError(`Complete Job #${job.id}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Complete Job #${job.id}`, err, { table: "jobs" }); }
             }
             openCommissionModal(job);
         }
@@ -5570,8 +5721,9 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ poster_bank: dbRow.poster_bank }).eq("id", targetJobId);
-                } catch (err) { console.warn("Supabase receipt update warning:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ poster_bank: dbRow.poster_bank }).eq("id", targetJobId);
+                    if (error) notifySupabaseError(`Save Transfer Receipt #${targetJobId}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Save Transfer Receipt #${targetJobId}`, err, { table: "jobs" }); }
             }
         }
 
@@ -5589,8 +5741,9 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ poster_bank: dbRow.poster_bank }).eq("id", targetJobId);
-                } catch (err) { console.warn("Supabase unpaid update warning:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ poster_bank: dbRow.poster_bank }).eq("id", targetJobId);
+                    if (error) notifySupabaseError(`Mark Unpaid #${targetJobId}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Mark Unpaid #${targetJobId}`, err, { table: "jobs" }); }
             }
         }
 
@@ -5682,16 +5835,19 @@
                 if (photos.length === 0) {
                     photosEl.innerHTML = `<p class="col-span-full text-xs text-slate-400 bg-[#F2F2F7] p-3.5 rounded-2xl text-center">No completion photos uploaded yet.</p>`;
                 } else {
-                    photosEl.innerHTML = photos.map((src, idx) => `
-                        <img src="${src}" alt="Completion photo ${idx + 1}" onclick="openLightboxViewer(this.src, '#${job.id} Photo ${idx + 1}')" class="w-full h-28 object-cover rounded-2xl border border-slate-200 cursor-zoom-in bg-slate-50">
-                    `).join('');
+                    photosEl.innerHTML = photos.map((src, idx) => {
+                        const safeSrc = safeMediaUrl(src);
+                        if (!safeSrc) return '';
+                        const caption = `#${job.id} Photo ${idx + 1}`;
+                        return `<img src="${escapeAttr(safeSrc)}" data-caption="${escapeAttr(caption)}" alt="Completion photo ${idx + 1}" onclick="openLightboxViewer(this.src, this.dataset.caption)" class="w-full h-28 object-cover rounded-2xl border border-slate-200 cursor-zoom-in bg-slate-50">`;
+                    }).join('');
                 }
             }
 
             const modal = document.getElementById('completed-modal');
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
-            refreshIcons();
+            refreshIcons(modal);
         }
 
         function closeCompletedModal() {
@@ -5717,7 +5873,11 @@
                     if (uploaded) job.photos.push(uploaded);
                 }
                 if (supabaseClient) {
-                    await supabaseClient.from("jobs").update({ photos: job.photos }).eq("id", job.id);
+                    const { error } = await supabaseClient.from("jobs").update({ photos: job.photos }).eq("id", job.id);
+                    if (error) {
+                        notifySupabaseError(`Save Photos #${job.id}`, error, { table: "jobs" });
+                        return;
+                    }
                 }
                 openCompletedModal(job.id);
                 showCommissionNotification('Photos Added', `#${job.id} • ${job.title}`, `${files.length} photo(s) uploaded`, null, null);
@@ -5824,8 +5984,8 @@
             if (supabaseClient) {
                 try {
                     const { error } = await supabaseClient.from("jobs").insert([toDbJob(newJob)]);
-                    if (error) console.warn("Supabase insert error:", error.message);
-                } catch (err) { console.warn("Supabase insert request failed:", err); }
+                    if (error) notifySupabaseError(`Post Job #${newJob.id}`, error, { table: "jobs" });
+                } catch (err) { notifySupabaseError(`Post Job #${newJob.id}`, err, { table: "jobs" }); }
             }
         }
 
@@ -6017,19 +6177,19 @@
                 } else {
                     const canManage = hasAdminAccess();
                     list.innerHTML = pendingTechs.map(t => `
-                        <div onclick="openAdminPendingDetailModal('${t.id}')" role="button" tabindex="0" class="px-3.5 py-3 rounded-xl bg-[#F2F2F7] hover:bg-blue-50/70 hover:ring-1 hover:ring-[#007AFF]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition cursor-pointer">
+                        <div onclick="openAdminPendingDetailModal('${escapeAttr(t.id)}')" role="button" tabindex="0" class="px-3.5 py-3 rounded-xl bg-[#F2F2F7] hover:bg-blue-50/70 hover:ring-1 hover:ring-[#007AFF]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition cursor-pointer">
                             <div class="leading-snug min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-slate-600">#${t.techId || '001'}</span>
-                                    <h4 class="text-sm font-bold leading-tight text-slate-900">${t.name}</h4>
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-slate-600 tabular-nums">#${escapeHtml(t.techId || '001')}</span>
+                                    <h4 class="text-sm font-bold leading-tight text-slate-900">${escapeHtml(t.name)}</h4>
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#007AFF]">Tap to inspect</span>
                                 </div>
-                                <p class="text-xs leading-tight text-slate-500 mt-0.5">${t.area} • Skills: ${t.skills} • ${t.phone}</p>
+                                <p class="text-xs leading-tight text-slate-500 mt-0.5">${escapeHtml(t.area)} • Skills: ${escapeHtml(t.skills)} • ${escapeHtml(t.phone)}</p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                                <button type="button" onclick="openAdminPendingDetailModal('${t.id}')" class="apple-btn px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#007AFF] text-xs font-bold shadow-2xs">Details</button>
-                                <button type="button" onclick="approveTech('${t.id}')" ${canManage ? '' : 'disabled'} class="apple-btn px-3 py-1.5 ${canManage ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} text-xs font-semibold shadow-sm">Approve</button>
-                                <button type="button" onclick="rejectTech('${t.id}')" ${canManage ? '' : 'disabled'} class="apple-btn px-3 py-1.5 ${canManage ? 'bg-white hover:bg-slate-100 text-slate-700 cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} text-xs font-semibold shadow-sm">Reject</button>
+                                <button type="button" onclick="openAdminPendingDetailModal('${escapeAttr(t.id)}')" class="apple-btn px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#007AFF] text-xs font-bold shadow-2xs">Details</button>
+                                <button type="button" onclick="approveTech('${escapeAttr(t.id)}')" ${canManage ? '' : 'disabled'} class="apple-btn px-3 py-1.5 ${canManage ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} text-xs font-semibold shadow-sm">Approve</button>
+                                <button type="button" onclick="rejectTech('${escapeAttr(t.id)}')" ${canManage ? '' : 'disabled'} class="apple-btn px-3 py-1.5 ${canManage ? 'bg-white hover:bg-slate-100 text-slate-700 cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} text-xs font-semibold shadow-sm">Reject</button>
                             </div>
                         </div>`).join('');
                 }
@@ -6052,21 +6212,21 @@
                             email: t.email || ''
                         }));
                         return `
-                            <div onclick="openAdminTechDetailModal('${encodeURIComponent(t.name)}')" role="button" tabindex="0" class="px-3.5 py-3 rounded-xl bg-[#F2F2F7] hover:bg-blue-50/70 hover:ring-1 hover:ring-[#007AFF]/40 flex items-center justify-between gap-3 cursor-pointer transition">
+                            <div onclick="openAdminTechDetailModal('${escapeAttr(encodeURIComponent(t.name).replace(/'/g, "%27"))}')" role="button" tabindex="0" class="px-3.5 py-3 rounded-xl bg-[#F2F2F7] hover:bg-blue-50/70 hover:ring-1 hover:ring-[#007AFF]/40 flex items-center justify-between gap-3 cursor-pointer transition">
                                 <div class="min-w-0 flex-1 space-y-1">
-                                    <div class="flex items-center gap-1.5 flex-wrap"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-slate-600">#${t.techId || '001'}</span><h4 class="text-sm font-bold leading-tight text-slate-900 truncate">${t.name}</h4><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-700">ACTIVE</span></div>
-                                    <p class="text-xs leading-tight text-slate-500 truncate">${t.area} • ${t.phone || '-'}</p>
+                                    <div class="flex items-center gap-1.5 flex-wrap"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-slate-600 tabular-nums">#${escapeHtml(t.techId || '001')}</span><h4 class="text-sm font-bold leading-tight text-slate-900 truncate">${escapeHtml(t.name)}</h4><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-700">ACTIVE</span></div>
+                                    <p class="text-xs leading-tight text-slate-500 truncate">${escapeHtml(t.area)} • ${escapeHtml(t.phone || '-')}</p>
                                     <div class="flex items-center gap-2 pt-0.5 text-[11px] font-bold"><span class="px-2 py-0.5 rounded-full bg-emerald-100/80 text-emerald-700">Done: ${doneCount}</span><span class="px-2 py-0.5 rounded-full bg-blue-100/80 text-[#007AFF]">Posted: ${postedCount}</span></div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                                    ${canManage && !isSelfAdmin ? `<button type="button" onclick="kickOutTechnician('${encodedTechKey}')" class="apple-btn px-2.5 py-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200/80 text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs" title="Force Log Out / Kick Out"><i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Kick Out</span></button>` : ''}
-                                    <button type="button" onclick="openAdminTechDetailModal('${encodeURIComponent(t.name)}')" class="w-8 h-8 rounded-xl bg-white text-[#007AFF] flex items-center justify-center shrink-0 shadow-2xs" title="View Details"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                                    ${canManage && !isSelfAdmin ? `<button type="button" onclick="kickOutTechnician('${escapeAttr(encodedTechKey.replace(/'/g, "%27"))}')" class="apple-btn px-2.5 py-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200/80 text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs" title="Force Log Out / Kick Out"><i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Kick Out</span></button>` : ''}
+                                    <button type="button" onclick="openAdminTechDetailModal('${escapeAttr(encodeURIComponent(t.name).replace(/'/g, "%27"))}')" class="w-8 h-8 rounded-xl bg-white text-[#007AFF] flex items-center justify-center shrink-0 shadow-2xs" title="View Details" aria-label="View Technician Details"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                                 </div>
                             </div>`;
                     }).join('');
                 }
             }
-            refreshIcons();
+            refreshIcons(document.getElementById('view-admin'));
         }
 
         async function approveTech(id) {
@@ -6085,13 +6245,12 @@
 
             if (supabaseClient) {
                 try {
-                    if (target.email) {
-                        await supabaseClient.from("profiles").update({ status: "approved" }).ilike("email", target.email);
-                    } else {
-                        await supabaseClient.from("profiles").update({ status: "approved" }).eq("id", target.id);
-                    }
+                    const { error } = target.email
+                        ? await supabaseClient.from("profiles").update({ status: "approved" }).ilike("email", target.email)
+                        : await supabaseClient.from("profiles").update({ status: "approved" }).eq("id", target.id);
+                    if (error) notifySupabaseError(`Approve ${target.name || 'Technician'}`, error, { table: "profiles" });
                 } catch (err) {
-                    console.warn("Supabase approve warning:", err);
+                    notifySupabaseError(`Approve ${target.name || 'Technician'}`, err, { table: "profiles" });
                 }
             }
 
@@ -6105,13 +6264,12 @@
 
             if (supabaseClient && target) {
                 try {
-                    if (target.email) {
-                        await supabaseClient.from("profiles").update({ status: "rejected" }).ilike("email", target.email);
-                    } else {
-                        await supabaseClient.from("profiles").update({ status: "rejected" }).eq("id", target.id);
-                    }
+                    const { error } = target.email
+                        ? await supabaseClient.from("profiles").update({ status: "rejected" }).ilike("email", target.email)
+                        : await supabaseClient.from("profiles").update({ status: "rejected" }).eq("id", target.id);
+                    if (error) notifySupabaseError(`Reject ${target.name || 'Technician'}`, error, { table: "profiles" });
                 } catch (err) {
-                    console.warn("Supabase reject warning:", err);
+                    notifySupabaseError(`Reject ${target.name || 'Technician'}`, err, { table: "profiles" });
                 }
             }
 
@@ -6141,15 +6299,17 @@
 
             if (supabaseClient) {
                 try {
+                    let res = null;
                     if (techInfo.id) {
-                        await supabaseClient.from("profiles").update({ status: "logged_out" }).eq("id", techInfo.id);
+                        res = await supabaseClient.from("profiles").update({ status: "logged_out" }).eq("id", techInfo.id);
                     } else if (normEmail) {
-                        await supabaseClient.from("profiles").update({ status: "logged_out" }).ilike("email", normEmail);
+                        res = await supabaseClient.from("profiles").update({ status: "logged_out" }).ilike("email", normEmail);
                     } else if (normName) {
-                        await supabaseClient.from("profiles").update({ status: "logged_out" }).ilike("full_name", techInfo.name);
+                        res = await supabaseClient.from("profiles").update({ status: "logged_out" }).ilike("full_name", techInfo.name);
                     }
+                    if (res?.error) notifySupabaseError(`Kick Out ${techInfo.name || 'Technician'}`, res.error, { table: "profiles" });
                 } catch (err) {
-                    console.warn("Supabase kickOut warning:", err);
+                    notifySupabaseError(`Kick Out ${techInfo.name || 'Technician'}`, err, { table: "profiles" });
                 }
             }
 
@@ -6233,12 +6393,12 @@
             document.getElementById('admin-tech-posted-badge').textContent = `${postedJobs.length} jobs`;
 
             const renderMiniJobRows = (items, emptyText) => {
-                if (!items.length) return `<p class="text-xs text-slate-400 bg-[#F2F2F7] p-3 rounded-xl">${emptyText}</p>`;
+                if (!items.length) return `<p class="text-xs text-slate-400 bg-[#F2F2F7] p-3 rounded-xl">${escapeHtml(emptyText)}</p>`;
                 return items.map(j => `
-                    <div onclick="openAdminJobFullDetailModal('${j.id}')" role="button" tabindex="0" class="p-3 rounded-xl bg-[#F2F2F7] hover:bg-blue-50/70 flex items-center justify-between gap-2 cursor-pointer transition">
+                    <div onclick="openAdminJobFullDetailModal('${escapeAttr(j.id)}')" role="button" tabindex="0" class="p-3 rounded-xl bg-[#F2F2F7] hover:bg-blue-50/70 flex items-center justify-between gap-2 cursor-pointer transition">
                         <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-900 truncate">#${j.id} • ${j.title}</p>
-                            <p class="text-[11px] text-slate-500 truncate">${j.town}, ${j.district} • ${j.status}</p>
+                            <p class="text-xs font-bold text-slate-900 truncate">#${escapeHtml(j.id)} • ${escapeHtml(j.title)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(j.town)}, ${escapeHtml(j.district)} • ${escapeHtml(j.status)}</p>
                         </div>
                         <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
                     </div>
@@ -6251,7 +6411,7 @@
             const modal = document.getElementById('admin-tech-detail-modal');
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
-            refreshIcons();
+            refreshIcons(modal);
         }
 
         function closeAdminTechDetailModal() {
@@ -6301,7 +6461,12 @@
             const photosWrap = document.getElementById('admin-job-modal-photos-wrap');
             const photosGrid = document.getElementById('admin-job-modal-photos');
             if (Array.isArray(job.photos) && job.photos.length > 0) {
-                photosGrid.innerHTML = job.photos.map((url, idx) => `<img src="${url}" alt="Photo ${idx + 1}" onclick="openLightboxViewer('${url}', '#${job.id} Photo ${idx + 1}')" class="w-full h-28 object-cover rounded-xl cursor-zoom-in border border-slate-200">`).join('');
+                photosGrid.innerHTML = job.photos.map((url, idx) => {
+                    const safeSrc = safeMediaUrl(url);
+                    if (!safeSrc) return '';
+                    const caption = `#${job.id} Photo ${idx + 1}`;
+                    return `<img src="${escapeAttr(safeSrc)}" data-caption="${escapeAttr(caption)}" alt="Photo ${idx + 1}" onclick="openLightboxViewer(this.src, this.dataset.caption)" class="w-full h-28 object-cover rounded-xl cursor-zoom-in border border-slate-200">`;
+                }).join('');
                 photosWrap?.classList.remove('hidden');
             } else {
                 photosWrap?.classList.add('hidden');
@@ -6310,7 +6475,7 @@
             const modal = document.getElementById('admin-job-full-detail-modal');
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
-            refreshIcons();
+            refreshIcons(modal);
         }
 
         function closeAdminJobFullDetailModal() {
@@ -6489,9 +6654,9 @@
             container.innerHTML = list.map((n, idx) => {
                 const isSelected = selectedNotificationId === n.id;
                 const badgeStyle = n.type === 'COMMISSION_PAID' ? 'bg-emerald-50 text-emerald-700' : n.type === 'JOB_ASSIGNED' ? 'bg-blue-50 text-[#007AFF]' : n.type === 'NEW_JOB' ? 'bg-amber-50 text-amber-700' : 'bg-purple-50 text-purple-700';
-                return `<div onclick="selectNotificationItem('${n.id}')" role="button" tabindex="0" class="apple-card p-4 sm:p-5 bg-white cursor-pointer flex items-start justify-between gap-3 ${isSelected ? 'ring-2 ring-[#007AFF]' : ''} ${!n.read ? 'border-l-4 border-[#007AFF]' : ''}" style="animation-delay: ${idx * 35}ms"><div class="space-y-1 min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badgeStyle}">${n.tag}</span><span class="text-[11px] font-semibold text-slate-400">${n.createdAt}</span>${!n.read ? `<span class="w-2 h-2 rounded-full bg-[#007AFF] inline-block"></span>` : ''}</div><h4 class="text-sm sm:text-base font-bold text-slate-900">${n.title}</h4><p class="text-xs text-slate-600 line-clamp-2">${n.message}</p></div><span class="w-8 h-8 rounded-xl bg-[#F2F2F7] text-[#007AFF] flex items-center justify-center shrink-0 mt-1"><i data-lucide="chevron-right" class="w-4 h-4"></i></span></div>`;
+                return `<div onclick="selectNotificationItem('${escapeAttr(n.id)}')" role="button" tabindex="0" class="apple-card p-4 sm:p-5 bg-white cursor-pointer flex items-start justify-between gap-3 ${isSelected ? 'ring-2 ring-[#007AFF]' : ''} ${!n.read ? 'border-l-4 border-[#007AFF]' : ''}" style="animation-delay: ${idx * 35}ms"><div class="space-y-1 min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badgeStyle}">${escapeHtml(n.tag)}</span><span class="text-[11px] font-semibold text-slate-400">${escapeHtml(n.createdAt)}</span>${!n.read ? `<span class="w-2 h-2 rounded-full bg-[#007AFF] inline-block"></span>` : ''}</div><h4 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(n.title)}</h4><p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(n.message)}</p></div><span class="w-8 h-8 rounded-xl bg-[#F2F2F7] text-[#007AFF] flex items-center justify-center shrink-0 mt-1"><i data-lucide="chevron-right" class="w-4 h-4"></i></span></div>`;
             }).join('');
-            refreshIcons();
+            refreshIcons(container);
         }
 
         function selectNotificationItem(notifId) {
@@ -6511,13 +6676,13 @@
 
             const job = notif.jobId ? jobs.find(j => j.id === notif.jobId) : null;
             document.getElementById('notif-detail-meta').innerHTML = `
-                <div><span class="text-slate-400 font-semibold block">Job No.</span><span class="text-slate-900 font-extrabold text-sm mt-0.5 block">${notif.jobId ? `#${notif.jobId}` : 'General'}</span></div>
-                <div><span class="text-slate-400 font-semibold block">Location / Technician</span><span class="text-slate-900 font-bold text-sm mt-0.5 block">${job ? `${job.town}, ${job.district}` : (notif.actor ? renderTouchableTechName(notif.actor, 'Technician', notif.jobId) : '-')}</span></div>
-                <div><span class="text-slate-400 font-semibold block">Status</span><span class="text-emerald-700 font-extrabold text-sm mt-0.5 block">${job ? job.status : notif.tag}</span></div>
+                <div><span class="text-slate-400 font-semibold block">Job No.</span><span class="text-slate-900 font-extrabold text-sm mt-0.5 block tabular-nums">${notif.jobId ? `#${escapeHtml(notif.jobId)}` : 'General'}</span></div>
+                <div><span class="text-slate-400 font-semibold block">Location / Technician</span><span class="text-slate-900 font-bold text-sm mt-0.5 block">${job ? `${escapeHtml(job.town)}, ${escapeHtml(job.district)}` : (notif.actor ? renderTouchableTechName(notif.actor, 'Technician', notif.jobId) : '-')}</span></div>
+                <div><span class="text-slate-400 font-semibold block">Status</span><span class="text-emerald-700 font-extrabold text-sm mt-0.5 block">${escapeHtml(job ? job.status : notif.tag)}</span></div>
             `;
             document.getElementById('notif-detail-open-job-btn').onclick = () => openJobFromNotification(notif.jobId);
             detailCard.classList.remove('hidden');
-            refreshIcons();
+            refreshIcons(detailCard);
         }
 
         function closeNotificationDetail() {
@@ -6566,10 +6731,15 @@
             const statusText = document.getElementById('phone-push-status-text');
             const hasNotifApi = typeof Notification !== "undefined";
             const permission = hasNotifApi ? Notification.permission : "unsupported";
+            const hasVapid = Boolean(String(WEB_PUSH_VAPID_PUBLIC_KEY || "").trim());
 
             if (permission === "granted") {
                 if (btnLabel) btnLabel.textContent = "Phone Alerts Enabled";
-                if (statusText) statusText.textContent = "Phone alerts and sound are enabled for new jobs and updates.";
+                if (statusText) {
+                    statusText.textContent = hasVapid
+                        ? "Phone alerts, sound, and background Web Push are enabled for new jobs and updates."
+                        : "In-app alerts and sound are enabled. Background Web Push needs a VAPID public key.";
+                }
             } else if (permission === "denied") {
                 if (btnLabel) btnLabel.textContent = "Alerts Blocked in Browser";
                 if (statusText) statusText.textContent = "Notifications are blocked. Enable them in your browser or phone settings.";
@@ -6580,7 +6750,7 @@
                 if (btnLabel) btnLabel.textContent = "Enable Phone Alerts & Tone";
                 if (statusText) statusText.textContent = "Allow alerts so new jobs ring on your phone.";
             }
-            refreshIcons();
+            refreshIcons(btnLabel?.closest('section') || btnLabel?.parentElement?.parentElement || null);
         }
 
         function playNotificationTone(kind = 'UPDATE') {
@@ -6633,15 +6803,26 @@
 
         async function syncWebPushSubscriptionToSupabase() {
             if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+            const vapidKey = String(WEB_PUSH_VAPID_PUBLIC_KEY || "").trim();
+            if (!vapidKey) return;
             try {
-                const reg = await navigator.serviceWorker.ready;
-                if (!reg?.pushManager || !WEB_PUSH_VAPID_PUBLIC_KEY) return;
-                const existing = await reg.pushManager.getSubscription();
-                if (!existing) return;
-                if (supabaseClient && currentUser?.id) {
-                    await supabaseClient.from("profiles").update({ push_subscription: existing.toJSON() }).eq("id", currentUser.id);
+                const reg = await navigator.serviceWorker.getRegistration('./');
+                if (!reg?.pushManager) return;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(vapidKey)
+                    });
                 }
-            } catch (err) {}
+                if (!sub) return;
+                if (supabaseClient && currentUser?.id) {
+                    const { error } = await supabaseClient.from("profiles").update({ push_subscription: sub.toJSON() }).eq("id", currentUser.id);
+                    if (error) console.warn("Supabase push_subscription update failed:", error.message);
+                }
+            } catch (err) {
+                console.warn("Web Push subscription skipped:", err);
+            }
         }
 
         function refreshScheduleGoogleCalendarLink(job) {
@@ -6685,13 +6866,16 @@
             if (supabaseClient) {
                 try {
                     const dbRow = toDbJob(job);
-                    await supabaseClient.from("jobs").update({ status: "ASSIGNED", poster_bank: dbRow.poster_bank }).eq("id", id);
-                } catch (err) { console.warn("Supabase assign request failed:", err); }
+                    const { error } = await supabaseClient.from("jobs").update({ status: "ASSIGNED", poster_bank: dbRow.poster_bank }).eq("id", id);
+                    if (error) notifySupabaseError(`Assign Job #${id}`, error, { table: "jobs" });
+                } catch (err) {
+                    notifySupabaseError(`Assign Job #${id}`, err, { table: "jobs" });
+                }
             }
         }
 
-        function showCommissionNotification(badge, title, body, actionLabel, actionHandler) {
-            if (isAccountPendingApproval()) return;
+        function showCommissionNotification(badge, title, body, actionLabel, actionHandler, options = {}) {
+            if (isAccountPendingApproval() && !options?.isError) return;
             const capsule = document.getElementById('dynamic-island-capsule');
             const searchMode = document.getElementById('dynamic-island-search-mode');
             const notifMode = document.getElementById('dynamic-island-notif-mode');
@@ -6712,11 +6896,13 @@
             void notifMode.offsetWidth;
             notifMode.classList.add('island-notif-reveal');
 
+            capsule.classList.toggle('is-error', Boolean(options?.isError));
             capsule.classList.remove('w-[196px]', 'focus-within:w-[244px]', 'sm:w-[360px]', 'sm:focus-within:w-[430px]', 'md:w-[420px]', 'md:focus-within:w-[500px]');
             capsule.classList.add('is-notifying', 'w-[92vw]', 'max-w-[440px]', 'sm:w-[440px]', 'md:w-[480px]');
-            refreshIcons();
+            refreshIcons(notifMode);
 
-            islandNotifTimer = setTimeout(() => dismissCommissionAlert(), 5000);
+            const durationMs = options?.isError ? 7000 : 5000;
+            islandNotifTimer = setTimeout(() => dismissCommissionAlert(), durationMs);
         }
 
         function dismissCommissionAlert() {
@@ -6727,7 +6913,7 @@
             if (!capsule || !searchMode || !notifMode) return;
 
             capsule.onclick = null; capsule.style.cursor = '';
-            capsule.classList.remove('is-notifying', 'w-[92vw]', 'max-w-[440px]', 'sm:w-[440px]', 'md:w-[480px]');
+            capsule.classList.remove('is-notifying', 'is-error', 'w-[92vw]', 'max-w-[440px]', 'sm:w-[440px]', 'md:w-[480px]');
             capsule.classList.add('w-[196px]', 'focus-within:w-[244px]', 'sm:w-[360px]', 'sm:focus-within:w-[430px]', 'md:w-[420px]', 'md:focus-within:w-[500px]');
             notifMode.classList.add('hidden'); notifMode.classList.remove('island-notif-reveal');
             searchMode.classList.remove('hidden');
@@ -6925,8 +7111,9 @@
 
             if (supabaseClient && currentUser.id) {
                 try {
-                    await supabaseClient.from("profiles").update({ full_name: name, district, area, phone, whatsapp: currentUser.whatsapp, email: currentUser.email, skills: currentUser.skills, bank_name: bankName, bank_branch: bankBranch, bank_holder: bankHolder, bank_account: bankAccount }).eq("id", currentUser.id);
-                } catch (err) { console.warn("Supabase profile update failed:", err); }
+                    const { error } = await supabaseClient.from("profiles").update({ full_name: name, district, area, phone, whatsapp: currentUser.whatsapp, email: currentUser.email, skills: currentUser.skills, bank_name: bankName, bank_branch: bankBranch, bank_holder: bankHolder, bank_account: bankAccount }).eq("id", currentUser.id);
+                    if (error) notifySupabaseError('Update Profile', error, { table: "profiles" });
+                } catch (err) { notifySupabaseError('Update Profile', err, { table: "profiles" }); }
             }
         }
 
@@ -7073,6 +7260,15 @@
         syncJobsWithSupabase();
         syncProfilesWithSupabase();
         subscribeToSupabaseRealtime();
+        registerServiceWorker();
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const target = e.target;
+            if (!target || target.getAttribute?.('role') !== 'button' || target.getAttribute?.('tabindex') !== '0') return;
+            if (target.hasAttribute?.('onkeydown')) return;
+            e.preventDefault();
+            target.click();
+        });
         if (typeof Notification !== "undefined" && Notification.permission === "granted") syncWebPushSubscriptionToSupabase();
     </script>
 </body>
