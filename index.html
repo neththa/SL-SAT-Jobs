@@ -766,6 +766,7 @@
 
         html.dark-mode .bg-amber-50,
         html.dark-mode .bg-amber-50\/80,
+        html.dark-mode .bg-amber-50\/90,
         html.dark-mode .bg-amber-100 {
             background-color: rgba(245, 158, 11, 0.18) !important;
             color: #FCD34D !important;
@@ -1286,6 +1287,118 @@
                 transition-duration: 0.01ms !important;
             }
         }
+    
+        /* High-contrast Light & Dark mode styling for Admin Remarks tab & history modal */
+        .admin-unassign-snippet {
+            background-color: #FFFBEB;
+            border: 1px solid #FDE68A;
+            color: #78350F;
+        }
+        .admin-delete-snippet {
+            background-color: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+        }
+        html.dark-mode .admin-unassign-snippet {
+            background-color: rgba(245, 158, 11, 0.16) !important;
+            border-color: rgba(251, 191, 36, 0.35) !important;
+            color: #FEF3C7 !important;
+        }
+        html.dark-mode .admin-delete-snippet {
+            background-color: rgba(239, 68, 68, 0.18) !important;
+            border-color: rgba(248, 113, 113, 0.35) !important;
+            color: #FECACA !important;
+        }
+        .admin-snippet-tech-link {
+            color: inherit !important;
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 2px;
+        }
+        html.dark-mode .admin-snippet-tech-link {
+            color: #64D2FF !important;
+        }
+        html.dark-mode .admin-remark-card:hover {
+            background-color: #3A3A3C !important;
+        }
+        html.dark-mode .admin-hist-item p {
+            color: #F5F5F7 !important;
+        }
+        /* High-contrast Light & Dark mode styling for Unassigned pill & popup */
+        #unassign-info-modal .unassign-reason-box {
+            background-color: #FFFBEB;
+            border: 1px solid #FDE68A;
+        }
+        #unassign-info-modal .unassign-reason-label {
+            color: #B45309;
+        }
+        #unassign-info-modal #unassign-info-reason {
+            color: #1C1C1E;
+        }
+        html.dark-mode #unassign-info-modal .unassign-reason-box {
+            background-color: rgba(245, 158, 11, 0.16) !important;
+            border-color: rgba(251, 191, 36, 0.35) !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-reason-label {
+            color: #FBBF24 !important;
+        }
+        html.dark-mode #unassign-info-modal #unassign-info-reason {
+            color: #FEF3C7 !important;
+        }
+        html.dark-mode #unassign-info-modal #unassign-info-date {
+            color: #F5F5F7 !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-meta-label {
+            color: #A1A1AA !important;
+        }
+        #unassign-info-modal .unassign-reason-box.is-older {
+            background-color: #F2F2F7;
+            border: 1px solid #E5E7EB;
+        }
+        #unassign-info-modal .unassign-reason-box.is-older .unassign-reason-label {
+            color: #64748B;
+        }
+        #unassign-info-modal .unassign-reason-box.is-older .unassign-entry-divider {
+            border-top-color: #E2E8F0;
+        }
+        #unassign-info-modal .unassign-reason-text {
+            color: #1C1C1E;
+        }
+        #unassign-info-modal .unassign-tech-link {
+            color: #0F172A;
+        }
+        #unassign-info-modal .unassign-meta-label {
+            color: #64748B;
+        }
+        html.dark-mode #unassign-info-modal .unassign-reason-box.is-older {
+            background-color: #2C2C2E !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-reason-box.is-older .unassign-reason-label {
+            color: #A1A1AA !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-entry-divider {
+            border-top-color: rgba(251, 191, 36, 0.2) !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-reason-box.is-older .unassign-entry-divider {
+            border-top-color: rgba(255, 255, 255, 0.1) !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-reason-text {
+            color: #FEF3C7 !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-reason-box.is-older .unassign-reason-text {
+            color: #F5F5F7 !important;
+        }
+        html.dark-mode #unassign-info-modal .unassign-tech-link {
+            color: #64D2FF !important;
+        }
+        html.dark-mode .unassign-reason-pill {
+            background-color: rgba(245, 158, 11, 0.22) !important;
+            color: #FCD34D !important;
+        }
+        html.dark-mode .unassign-reason-pill:hover {
+            background-color: rgba(245, 158, 11, 0.32) !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-0 selection:bg-blue-500 selection:text-white">
@@ -1780,20 +1893,29 @@
 
         <!-- VIEW 3: ADMIN PANEL -->
         <section id="view-admin" class="hidden space-y-4 animate-apple-in">
-            <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white/90 p-2 rounded-2xl shadow-xs">
-                <div class="segmented-bg flex items-center">
-                    <button type="button" onclick="setAdminSubTab('PENDING')" id="admin-subtab-pending" class="segmented-btn active px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
-                        <i data-lucide="user-check" class="w-4 h-4"></i>
-                        <span>Pending Approval</span>
-                        <span id="admin-pending-count" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800 font-extrabold">0</span>
+            <div class="bg-white/90 p-2 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="segmented-bg grid grid-cols-3 sm:flex sm:items-center w-full sm:w-auto gap-1">
+                    <button type="button" onclick="setAdminSubTab('PENDING')" id="admin-subtab-pending" class="segmented-btn active relative px-2 sm:px-3.5 py-2 sm:py-1.5 text-[11px] sm:text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-w-0">
+                        <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                        <span class="sm:hidden truncate">Pending</span>
+                        <span class="hidden sm:inline whitespace-nowrap">Pending Approval</span>
+                        <span id="admin-pending-count" class="absolute top-1 right-1 sm:static px-1.5 sm:px-2 py-0 sm:py-0.5 text-[9px] sm:text-[11px] leading-tight rounded-full bg-amber-100 text-amber-800 font-extrabold">0</span>
                     </button>
-                    <button type="button" onclick="setAdminSubTab('ACTIVE')" id="admin-subtab-active" class="segmented-btn px-3.5 py-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-                        <i data-lucide="users" class="w-4 h-4"></i>
-                        <span>Active Technicians</span>
-                        <span id="admin-active-count" class="px-2 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-700 font-extrabold">0</span>
+                    <button type="button" onclick="setAdminSubTab('ACTIVE')" id="admin-subtab-active" class="segmented-btn relative px-2 sm:px-3.5 py-2 sm:py-1.5 text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-w-0">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <span class="sm:hidden truncate">Active</span>
+                        <span class="hidden sm:inline whitespace-nowrap">Active Technicians</span>
+                        <span id="admin-active-count" class="absolute top-1 right-1 sm:static px-1.5 sm:px-2 py-0 sm:py-0.5 text-[9px] sm:text-[11px] leading-tight rounded-full bg-emerald-100 text-emerald-700 font-extrabold">0</span>
+                    </button>
+                    <button type="button" onclick="setAdminSubTab('REMARKS')" id="admin-subtab-remarks" class="segmented-btn relative px-2 sm:px-3.5 py-2 sm:py-1.5 text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-w-0">
+                        <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Remarks</span>
+                        <span id="admin-remarks-count" class="absolute top-1 right-1 sm:static px-1.5 sm:px-2 py-0 sm:py-0.5 text-[9px] sm:text-[11px] leading-tight rounded-full bg-blue-100 text-[#007AFF] font-extrabold">0</span>
                     </button>
                 </div>
-                <span id="admin-mode-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Restricted to Admin</span>
+                <div class="hidden sm:flex items-center shrink-0">
+                    <span id="admin-mode-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">Restricted to Admin</span>
+                </div>
             </div>
 
             <div id="admin-subview-pending" class="apple-card p-4 sm:p-5 space-y-3">
@@ -1814,6 +1936,37 @@
                     </div>
                 </div>
                 <div id="active-tech-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+            <div id="admin-subview-remarks" class="hidden apple-card p-4 sm:p-5 space-y-4 animate-apple-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold leading-tight text-slate-900">Job Remarks &amp; History</h3>
+                        <p class="text-xs leading-tight text-slate-500 mt-0.5">All completed, unassigned, and deleted jobs. Tap any job for full details &amp; history.</p>
+                    </div>
+                    <div class="segmented-bg grid grid-cols-3 sm:inline-flex sm:items-center gap-1 w-full sm:w-auto">
+                        <button type="button" onclick="setAdminRemarksSubTab('COMPLETED')" id="admin-remarks-subtab-completed" class="segmented-btn active relative px-2 sm:px-3 py-2 sm:py-1.5 text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-w-0">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
+                            <span class="truncate">Completed</span>
+                            <span id="admin-remarks-completed-count" class="absolute top-1 right-1 sm:static px-1.5 py-0 sm:py-0.5 text-[9px] sm:text-[10px] leading-tight rounded-full bg-emerald-100 text-emerald-700 font-extrabold">0</span>
+                        </button>
+                        <button type="button" onclick="setAdminRemarksSubTab('UNASSIGNED')" id="admin-remarks-subtab-unassigned" class="segmented-btn relative px-2 sm:px-3 py-2 sm:py-1.5 text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-w-0">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
+                            <span class="truncate">Unassigned</span>
+                            <span id="admin-remarks-unassigned-count" class="absolute top-1 right-1 sm:static px-1.5 py-0 sm:py-0.5 text-[9px] sm:text-[10px] leading-tight rounded-full bg-amber-100 text-amber-800 font-extrabold">0</span>
+                        </button>
+                        <button type="button" onclick="setAdminRemarksSubTab('DELETED')" id="admin-remarks-subtab-deleted" class="segmented-btn relative px-2 sm:px-3 py-2 sm:py-1.5 text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-w-0">
+                            <i data-lucide="trash-2" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
+                            <span class="truncate">Deleted</span>
+                            <span id="admin-remarks-deleted-count" class="absolute top-1 right-1 sm:static px-1.5 py-0 sm:py-0.5 text-[9px] sm:text-[10px] leading-tight rounded-full bg-red-100 text-red-700 font-extrabold">0</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="admin-remarks-completed-filters" class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2">
+                    <button type="button" onclick="setAdminCompletedFilter('ALL')" id="admin-completed-filter-all" class="apple-btn px-3 py-1.5 text-xs font-bold bg-[#007AFF] text-white shadow-sm">All (<span id="admin-comp-count-all">0</span>)</button>
+                    <button type="button" onclick="setAdminCompletedFilter('PAID')" id="admin-completed-filter-paid" class="apple-btn px-3 py-1.5 text-xs font-bold bg-[#F2F2F7] text-slate-700 hover:bg-emerald-50">Paid (<span id="admin-comp-count-paid">0</span>)</button>
+                    <button type="button" onclick="setAdminCompletedFilter('UNPAID')" id="admin-completed-filter-unpaid" class="apple-btn px-3 py-1.5 text-xs font-bold bg-[#F2F2F7] text-slate-700 hover:bg-red-50">Unpaid (<span id="admin-comp-count-unpaid">0</span>)</button>
+                </div>
+                <div id="admin-remarks-list" class="space-y-2.5"></div>
             </div>
         </section>
 
@@ -2610,6 +2763,21 @@
         </div>
     </div>
 
+    <!-- Unassign Info Popup Modal -->
+    <div id="unassign-info-modal" onclick="if(event.target===this) closeUnassignInfoModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="apple-card max-w-md w-full p-6 sm:p-7 space-y-5 animate-apple-in bg-white">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                <div class="min-w-0">
+                    <span class="text-xs font-bold text-amber-600 uppercase tracking-wider flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Unassigned Reason</span>
+                    <h3 id="unassign-info-title" class="text-xl font-bold text-slate-900 mt-0.5 truncate">Job #0000</h3>
+                    <p id="unassign-info-subtitle" class="text-xs text-slate-500 mt-0.5 truncate">Job title</p>
+                </div>
+                <button type="button" onclick="closeUnassignInfoModal()" class="apple-btn p-2 bg-[#F2F2F7] text-slate-600 hover:text-slate-900 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="unassign-info-history-list" class="space-y-3 max-h-[55vh] overflow-y-auto pr-0.5"></div>
+            <button type="button" onclick="closeUnassignInfoModal()" class="apple-btn w-full py-2.5 px-4 bg-[#007AFF] hover:bg-[#0066D6] text-white text-sm font-bold">Close</button>
+        </div>
+    </div>
     <!-- Unassign Reason Modal -->
     <div id="unassign-reason-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
         <div class="apple-card max-w-md w-full p-6 sm:p-7 space-y-5 animate-apple-in bg-white">
@@ -2697,7 +2865,7 @@
     </div>
 
     <!-- Touchable Technician Profile Modal -->
-    <div id="poster-details-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div id="poster-details-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
         <div class="apple-card max-w-md w-full p-6 sm:p-7 space-y-5 animate-apple-in bg-white max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
@@ -2953,6 +3121,10 @@
                 <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Commission Transfer Slip</span><button type="button" id="admin-slip-action-btn" onclick="handleAdminSlipOpenAction()" class="text-[11px] font-bold text-[#007AFF] hover:underline inline-flex items-center gap-1"><i data-lucide="maximize-2" class="w-3 h-3"></i> <span id="admin-slip-action-label">Maximize</span></button></div>
                 <div id="admin-slip-image-wrap" onclick="openLightboxViewer(document.getElementById('admin-job-modal-slip-img').src, 'Commission Transfer Slip')" role="button" tabindex="0" class="relative rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden cursor-zoom-in"><img id="admin-job-modal-slip-img" src="" alt="Transfer receipt" class="w-full max-h-48 object-contain rounded-2xl"><span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold inline-flex items-center gap-1"><i data-lucide="maximize-2" class="w-3 h-3"></i> Tap to Zoom</span></div>
                 <div id="admin-slip-pdf-wrap" class="hidden p-3 rounded-2xl bg-blue-50/90 border border-blue-200 flex items-center justify-between gap-2.5"><div class="flex items-center gap-2 min-w-0"><i data-lucide="file-text" class="w-4 h-4 text-red-600 shrink-0"></i><span class="text-xs font-bold text-slate-900 truncate">Commission Transfer Slip (PDF)</span></div><button type="button" onclick="openSlipInNewTab(document.getElementById('admin-job-modal-slip-img').src)" class="px-3 py-1.5 rounded-xl bg-[#007AFF] text-white text-xs font-bold shrink-0">View PDF</button></div>
+            </div>
+            <div id="admin-job-modal-history-wrap" class="hidden space-y-2.5 pt-1 border-t border-slate-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 pt-2"><i data-lucide="history" class="w-3.5 h-3.5 text-[#007AFF]"></i> Full Job History &amp; Remarks</span>
+                <div id="admin-job-modal-history-list" class="space-y-2"></div>
             </div>
             <div id="admin-job-modal-photos-wrap" class="hidden space-y-1.5"><span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Completion Photos</span><div id="admin-job-modal-photos" class="grid grid-cols-2 gap-2.5"></div></div>
             <div class="pt-1 flex justify-end"><button type="button" onclick="closeAdminJobFullDetailModal()" class="apple-btn px-5 py-2 bg-[#007AFF] text-white text-xs font-bold">Close</button></div>
@@ -3457,6 +3629,8 @@
         let activeBucket = "PENDING";
         let activeHubSubTab = "FEED";
         let activeAdminSubTab = "PENDING";
+        let activeAdminRemarksTab = "COMPLETED";
+        let activeAdminCompletedFilter = "ALL";
         let authMode = "login";
         let activeTechnicians = [];
         let selectedRegSkills = ["Dialog TV"];
@@ -4953,7 +5127,7 @@
                             <p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span class="font-semibold text-slate-700">${escapeHtml(job.town)}, ${escapeHtml(job.district)}</span><span>•</span><span class="inline-flex items-center gap-1">Done by: ${renderTouchableTechName(doneBy, 'Completed By Technician', job.id, 'text-emerald-700')}</span></p>
                             <p class="text-[10px] text-slate-400 flex items-center flex-wrap gap-1"><span class="inline-flex items-center gap-1">Posted by: ${renderTouchableTechName(job.postedBy, 'Job Poster', job.id, 'text-slate-600')}</span><span>• ${escapeHtml(job.completedDate || 'Completed')}${!job.commissionSlip && isUnpaid ? ' • Slip pending' : ''}</span></p>
                         </div>
-                        <div class="flex flex-col items-end gap-1.5 shrink-0"><span class="w-8 h-8 rounded-xl ${isUnpaid ? 'bg-red-50 text-red-600' : 'bg-[#F2F2F7] text-[#007AFF]'} flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></span></div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">${formatJobPostedDateTime(job) ? `<span class="text-[10px] font-medium text-slate-400 tabular-nums whitespace-nowrap">${escapeHtml(formatJobPostedDateTime(job))}</span>` : ''}<span class="w-8 h-8 rounded-xl ${isUnpaid ? 'bg-red-50 text-red-600' : 'bg-[#F2F2F7] text-[#007AFF]'} flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></span></div>
                     </div>`;
                 }).join('');
                 refreshIcons(container);
@@ -4974,8 +5148,9 @@
                                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${escapeHtml(job.jobType)}</span>
                                 ${isScheduled ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 inline-flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3 h-3"></i> Scheduled</span>` : ''}
                                 ${job.urgent ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600">Urgent</span>` : ''}
+                                ${isPending && getUnassignHistory(job).length > 0 ? `<button type="button" onclick="event.stopPropagation(); openUnassignInfoModal('${escapeAttr(job.id)}')" class="unassign-reason-pill text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 inline-flex items-center gap-1 cursor-pointer transition"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> Unassigned${getUnassignHistory(job).length > 1 ? ` (${getUnassignHistory(job).length})` : ''}</button>` : ''}
                             </div>
-                            <span class="text-xs font-semibold text-slate-400 tabular-nums">#${escapeHtml(job.id)}</span>
+                            <div class="flex flex-col items-end shrink-0 leading-tight"><span class="text-xs font-semibold text-slate-400 tabular-nums">#${escapeHtml(job.id)}</span>${formatJobPostedDateTime(job) ? `<span class="text-[10px] font-medium text-slate-400 tabular-nums whitespace-nowrap mt-0.5">${escapeHtml(formatJobPostedDateTime(job))}</span>` : ''}</div>
                         </div>
                         <div>
                             <h4 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">${escapeHtml(job.title)}</h4>
@@ -5053,11 +5228,11 @@
                 <div class="apple-card p-4 space-y-3 animate-apple-in ${(isClosed || isDeleted) ? 'border-l-4 border-red-500 opacity-85' : ''}" style="animation-delay: ${idx * 50}ms">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-bold text-[#007AFF] tabular-nums">#${escapeHtml(job.id)}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusColor}">${escapeHtml(job.status)}</span></div>
+                            <div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-bold text-[#007AFF] tabular-nums">#${escapeHtml(job.id)}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusColor}">${escapeHtml(job.status)}</span>${isPending && getUnassignHistory(job).length > 0 ? `<button type="button" onclick="event.stopPropagation(); openUnassignInfoModal('${escapeAttr(job.id)}')" class="unassign-reason-pill text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 inline-flex items-center gap-1 cursor-pointer transition"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> Unassigned${getUnassignHistory(job).length > 1 ? ` (${getUnassignHistory(job).length})` : ''}</button>` : ''}</div>
                             <h4 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(job.title)}</h4>
                             <p class="text-xs text-slate-500">${escapeHtml(job.town)}, ${escapeHtml(job.district)}</p>
                         </div>
-                        <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
+                        <div class="text-right shrink-0 flex flex-col items-end gap-1.5">${formatJobPostedDateTime(job) ? `<span class="text-[10px] font-medium text-slate-400 tabular-nums whitespace-nowrap">${escapeHtml(formatJobPostedDateTime(job))}</span>` : ''}
                             ${isDeleted ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">DELETED</span>`
                                 : isClosed ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">CLOSED</span>`
                                 : showPaymentStatus ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold ${paymentBadgeClass}">${isPaid ? 'PAID' : 'UNPAID'}</span>`
@@ -5101,6 +5276,55 @@
             setTimeout(() => document.getElementById('unassign-reason-input')?.focus(), 50);
         }
 
+        function getUnassignHistory(job) {
+            if (!job) return [];
+            if (Array.isArray(job.unassignHistory) && job.unassignHistory.length > 0) {
+                return job.unassignHistory.filter(item => item && item.reason);
+            }
+            if (job.unassignReason) {
+                return [{
+                    reason: job.unassignReason,
+                    by: job.unassignedBy || 'Technician',
+                    date: job.unassignedDate || '-'
+                }];
+            }
+            return [];
+        }
+        function openUnassignInfoModal(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            const history = getUnassignHistory(job);
+            if (!job || history.length === 0) return;
+            document.getElementById('unassign-info-title').textContent = 'Job #' + job.id;
+            document.getElementById('unassign-info-subtitle').textContent = (job.title || '') + (history.length > 1 ? ' • ' + history.length + ' times unassigned' : '');
+            const listEl = document.getElementById('unassign-info-history-list');
+            if (listEl) {
+                // Show newest first so latest reason is immediately visible, with all previous entries below
+                const ordered = [...history].reverse();
+                listEl.innerHTML = ordered.map((item, idx) => {
+                    const entryNum = history.length - idx;
+                    const isLatest = idx === 0;
+                    return `<div class="unassign-reason-box ${isLatest ? '' : 'is-older'} p-3.5 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="unassign-reason-label text-[10px] font-extrabold uppercase tracking-wider">${isLatest ? (history.length > 1 ? 'Latest Reason (#' + entryNum + ')' : 'Reason') : 'Previous Reason (#' + entryNum + ')'}</span>
+                            <span class="unassign-meta-label text-[10px] font-semibold tabular-nums">${escapeHtml(item.date || '-')}</span>
+                        </div>
+                        <p class="unassign-reason-text text-sm font-semibold leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(item.reason || '')}</p>
+                        <div class="flex items-center gap-1.5 text-xs pt-1.5 border-t border-amber-200/60 unassign-entry-divider">
+                            <span class="unassign-meta-label font-semibold">Unassigned by:</span>
+                            <span class="font-bold unassign-meta-value">${renderTouchableTechName(item.by || 'Technician', 'Unassigning Technician', job.id, 'unassign-tech-link')}</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            const modal = document.getElementById('unassign-info-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            refreshIcons(modal);
+        }
+        function closeUnassignInfoModal() {
+            const modal = document.getElementById('unassign-info-modal');
+            if (!modal) return;
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
         function closeUnassignModal() {
             pendingUnassignJobId = null;
             const modal = document.getElementById('unassign-reason-modal');
@@ -5116,7 +5340,10 @@
             if (!job) { closeUnassignModal(); return; }
 
             const previousAssignee = job.assignedTo || currentUser.name;
-            job.status = 'PENDING'; job.assignedTo = null; job.assignedDate = null; job.scheduledDate = null;
+            const unassignAt = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const prevHistory = getUnassignHistory(job);
+            job.unassignHistory = [...prevHistory, { reason, by: previousAssignee, date: unassignAt }];
+            job.status = 'PENDING'; job.assignedTo = null; job.assignedDate = null; job.scheduledDate = null; job.unassignReason = reason; job.unassignedBy = previousAssignee; job.unassignedDate = unassignAt;
             closeUnassignModal();
             selectJobBucket('PENDING');
             renderMyPostedJobs();
@@ -5260,6 +5487,10 @@
                     assignedDate: job.assignedDate || null,
                     scheduledDate: job.scheduledDate || null,
                     scheduledNote: job.scheduledNote || null,
+                    unassignReason: job.unassignReason || null,
+                    unassignedBy: job.unassignedBy || null,
+                    unassignedDate: job.unassignedDate || null,
+                    unassignHistory: Array.isArray(job.unassignHistory) ? job.unassignHistory : [],
                     closedReason: job.closedReason || null,
                     closedBy: job.closedBy || null,
                     closedDate: job.closedDate || null,
@@ -5306,6 +5537,12 @@
                 assignedDate: rawBank.assignedDate || null,
                 scheduledDate: rawBank.scheduledDate || null,
                 scheduledNote: rawBank.scheduledNote || null,
+                unassignReason: rawBank.unassignReason || null,
+                unassignedBy: rawBank.unassignedBy || null,
+                unassignedDate: rawBank.unassignedDate || null,
+                unassignHistory: Array.isArray(rawBank.unassignHistory) && rawBank.unassignHistory.length > 0
+                    ? rawBank.unassignHistory
+                    : (rawBank.unassignReason ? [{ reason: rawBank.unassignReason, by: rawBank.unassignedBy || 'Technician', date: rawBank.unassignedDate || '-' }] : []),
                 closedReason: rawBank.closedReason || null,
                 closedBy: rawBank.closedBy || null,
                 closedDate: rawBank.closedDate || null,
@@ -6128,15 +6365,188 @@
          * 12. ADMIN PANEL & TECHNICIAN MODALS
          * ===================================================================== */
         function setAdminSubTab(tab) {
-            activeAdminSubTab = tab === 'ACTIVE' ? 'ACTIVE' : 'PENDING';
+            activeAdminSubTab = tab === 'ACTIVE' ? 'ACTIVE' : tab === 'REMARKS' ? 'REMARKS' : 'PENDING';
             const isPending = activeAdminSubTab === 'PENDING';
+            const isActive = activeAdminSubTab === 'ACTIVE';
+            const isRemarks = activeAdminSubTab === 'REMARKS';
             const pendingBtn = document.getElementById('admin-subtab-pending');
             const activeBtn = document.getElementById('admin-subtab-active');
+            const remarksBtn = document.getElementById('admin-subtab-remarks');
             pendingBtn?.classList.toggle('active', isPending); pendingBtn?.classList.toggle('text-slate-600', !isPending);
-            activeBtn?.classList.toggle('active', !isPending); activeBtn?.classList.toggle('text-slate-600', isPending);
+            activeBtn?.classList.toggle('active', isActive); activeBtn?.classList.toggle('text-slate-600', !isActive);
+            remarksBtn?.classList.toggle('active', isRemarks); remarksBtn?.classList.toggle('text-slate-600', !isRemarks);
             document.getElementById('admin-subview-pending')?.classList.toggle('hidden', !isPending);
-            document.getElementById('admin-subview-active')?.classList.toggle('hidden', isPending);
+            document.getElementById('admin-subview-active')?.classList.toggle('hidden', !isActive);
+            document.getElementById('admin-subview-remarks')?.classList.toggle('hidden', !isRemarks);
             renderAdmin();
+        }
+        function setAdminRemarksSubTab(tab) {
+            activeAdminRemarksTab = tab === 'UNASSIGNED' ? 'UNASSIGNED' : tab === 'DELETED' ? 'DELETED' : 'COMPLETED';
+            renderAdminRemarks();
+        }
+        function setAdminCompletedFilter(filter) {
+            activeAdminCompletedFilter = filter === 'PAID' ? 'PAID' : filter === 'UNPAID' ? 'UNPAID' : 'ALL';
+            renderAdminRemarks();
+        }
+        function renderAdminRemarks() {
+            const completedJobsAll = jobs.filter(j => j.status === 'COMPLETED');
+            const unassignedJobsAll = jobs.filter(j => getUnassignHistory(j).length > 0);
+            const deletedJobsAll = jobs.filter(j => j.status === 'DELETED');
+
+            const totalRemarksEl = document.getElementById('admin-remarks-count');
+            const compCountEl = document.getElementById('admin-remarks-completed-count');
+            const unassCountEl = document.getElementById('admin-remarks-unassigned-count');
+            const delCountEl = document.getElementById('admin-remarks-deleted-count');
+            const uniqueRemarksIds = new Set([...completedJobsAll, ...unassignedJobsAll, ...deletedJobsAll].map(j => j.id));
+            if (totalRemarksEl) totalRemarksEl.innerText = uniqueRemarksIds.size;
+            if (compCountEl) compCountEl.innerText = completedJobsAll.length;
+            if (unassCountEl) unassCountEl.innerText = unassignedJobsAll.length;
+            if (delCountEl) delCountEl.innerText = deletedJobsAll.length;
+
+            const isComp = activeAdminRemarksTab === 'COMPLETED';
+            const isUnass = activeAdminRemarksTab === 'UNASSIGNED';
+            const isDel = activeAdminRemarksTab === 'DELETED';
+
+            const cBtn = document.getElementById('admin-remarks-subtab-completed');
+            const uBtn = document.getElementById('admin-remarks-subtab-unassigned');
+            const dBtn = document.getElementById('admin-remarks-subtab-deleted');
+            cBtn?.classList.toggle('active', isComp); cBtn?.classList.toggle('text-slate-600', !isComp);
+            uBtn?.classList.toggle('active', isUnass); uBtn?.classList.toggle('text-slate-600', !isUnass);
+            dBtn?.classList.toggle('active', isDel); dBtn?.classList.toggle('text-slate-600', !isDel);
+
+            const filterBar = document.getElementById('admin-remarks-completed-filters');
+            filterBar?.classList.toggle('hidden', !isComp);
+
+            const paidCount = completedJobsAll.filter(j => Boolean(j.commissionPaid)).length;
+            const unpaidCount = completedJobsAll.length - paidCount;
+            const allSpan = document.getElementById('admin-comp-count-all');
+            const paidSpan = document.getElementById('admin-comp-count-paid');
+            const unpaidSpan = document.getElementById('admin-comp-count-unpaid');
+            if (allSpan) allSpan.textContent = completedJobsAll.length;
+            if (paidSpan) paidSpan.textContent = paidCount;
+            if (unpaidSpan) unpaidSpan.textContent = unpaidCount;
+
+            const setFilterBtnStyle = (id, active, activeClass) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.className = active
+                    ? 'apple-btn px-2 sm:px-3 py-1.5 text-xs font-bold shadow-sm text-center whitespace-nowrap ' + activeClass
+                    : 'apple-btn px-2 sm:px-3 py-1.5 text-xs font-bold bg-[#F2F2F7] text-slate-700 hover:bg-slate-200/80 text-center whitespace-nowrap';
+            };
+            setFilterBtnStyle('admin-completed-filter-all', activeAdminCompletedFilter === 'ALL', 'bg-[#007AFF] text-white');
+            setFilterBtnStyle('admin-completed-filter-paid', activeAdminCompletedFilter === 'PAID', 'bg-emerald-600 text-white');
+            setFilterBtnStyle('admin-completed-filter-unpaid', activeAdminCompletedFilter === 'UNPAID', 'bg-red-600 text-white');
+
+            const listEl = document.getElementById('admin-remarks-list');
+            if (!listEl) return;
+
+            const getTimeMs = (j) => {
+                const d = new Date(j?.createdAt || 0);
+                return isNaN(d.getTime()) ? 0 : d.getTime();
+            };
+
+            if (isComp) {
+                let items = [...completedJobsAll];
+                if (activeAdminCompletedFilter === 'PAID') items = items.filter(j => Boolean(j.commissionPaid));
+                else if (activeAdminCompletedFilter === 'UNPAID') items = items.filter(j => !j.commissionPaid);
+                items.sort((a, b) => getTimeMs(b) - getTimeMs(a));
+                if (items.length === 0) {
+                    listEl.innerHTML = '<div class="p-8 text-center rounded-2xl bg-[#F2F2F7]"><p class="text-sm font-bold text-slate-700">No completed jobs match this filter.</p></div>';
+                    refreshIcons(listEl);
+                    return;
+                }
+                listEl.innerHTML = items.map(job => {
+                    const isPaid = Boolean(job.commissionPaid);
+                    const doneBy = job.completedBy || job.assignedTo || 'Technician';
+                    const postedDt = formatJobPostedDateTime(job);
+                    const unassCount = getUnassignHistory(job).length;
+                    return `<div onclick="openAdminJobFullDetailModal('${escapeAttr(job.id)}')" role="button" tabindex="0" class="admin-remark-card p-3.5 rounded-2xl bg-[#F2F2F7] hover:bg-blue-50/70 hover:ring-1 hover:ring-[#007AFF]/40 flex items-center justify-between gap-3 cursor-pointer transition">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-extrabold text-[#007AFF] tabular-nums">#${escapeHtml(job.id)}</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${escapeHtml(job.jobType || 'Job')}</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-red-600 text-white'}">${isPaid ? 'PAID' : 'UNPAID'}</span>
+                                ${unassCount > 0 ? `<span class="unassign-reason-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 inline-flex items-center gap-0.5"><i data-lucide="rotate-ccw" class="w-2.5 h-2.5"></i> ${unassCount}</span>` : ''}
+                            </div>
+                            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(job.title || 'Job')}</p>
+                            <p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1.5">
+                                <span class="font-semibold text-slate-700">${escapeHtml(job.town || '-')}, ${escapeHtml(job.district || '-')}</span>
+                                <span>•</span>
+                                <span class="inline-flex items-center gap-1">Done by: ${renderTouchableTechName(doneBy, 'Completed By Technician', job.id, 'text-emerald-700')}</span>
+                                ${job.completedDate ? `<span>• ${escapeHtml(job.completedDate)}</span>` : ''}
+                            </p>
+                            <p class="text-[10px] text-slate-400 flex items-center flex-wrap gap-1"><span>Posted by:</span>${renderTouchableTechName(job.postedBy || 'Technician', 'Job Poster', job.id, 'text-slate-600')}${postedDt ? '<span>• ' + escapeHtml(postedDt) + '</span>' : ''}</p>
+                        </div>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="w-8 h-8 rounded-xl bg-white text-[#007AFF] flex items-center justify-center shadow-xs"><i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                        </div>
+                    </div>`;
+                }).join('');
+                refreshIcons(listEl);
+                return;
+            }
+
+            if (isUnass) {
+                const items = [...unassignedJobsAll].sort((a, b) => (a.status === 'PENDING' ? -1 : 1) - (b.status === 'PENDING' ? -1 : 1) || (getTimeMs(b) - getTimeMs(a)));
+                if (items.length === 0) {
+                    listEl.innerHTML = '<div class="p-8 text-center rounded-2xl bg-[#F2F2F7]"><p class="text-sm font-bold text-slate-700">No unassigned job records yet.</p></div>';
+                    refreshIcons(listEl);
+                    return;
+                }
+                listEl.innerHTML = items.map(job => {
+                    const hist = getUnassignHistory(job);
+                    const latest = hist[hist.length - 1];
+                    const postedDt = formatJobPostedDateTime(job);
+                    const statusBadgeClass = job.status === 'PENDING'
+                        ? 'bg-amber-100 text-amber-800'
+                        : job.status === 'COMPLETED'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : job.status === 'DELETED' || job.status === 'CLOSED'
+                        ? 'bg-red-100 text-red-700'
+                        : 'bg-blue-100 text-[#007AFF]';
+                    return `<div onclick="openAdminJobFullDetailModal('${escapeAttr(job.id)}')" role="button" tabindex="0" class="admin-remark-card p-3.5 rounded-2xl bg-[#F2F2F7] hover:bg-amber-50/70 hover:ring-1 hover:ring-amber-400/50 flex items-start justify-between gap-3 cursor-pointer transition">
+                        <div class="min-w-0 flex-1 space-y-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-extrabold text-[#007AFF] tabular-nums">#${escapeHtml(job.id)}</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${statusBadgeClass}">${escapeHtml(job.status || 'PENDING')}</span>
+                                <span class="unassign-reason-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 inline-flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-2.5 h-2.5"></i> Unassigned${hist.length > 1 ? ' (' + hist.length + ')' : ''}</span>
+                            </div>
+                            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(job.title || 'Job')}</p>
+                            <p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span>${escapeHtml(job.town || '-')}, ${escapeHtml(job.district || '-')} • Posted by:</span>${renderTouchableTechName(job.postedBy || 'Technician', 'Job Poster', job.id, 'text-slate-700')}${postedDt ? '<span>• ' + escapeHtml(postedDt) + '</span>' : ''}</p>
+                            ${latest ? `<div class="admin-unassign-snippet p-2 rounded-xl text-[11px] leading-snug space-y-0.5"><p><span class="font-bold">Latest reason:</span> ${escapeHtml(latest.reason)}</p><p class="flex items-center flex-wrap gap-1"><span>Unassigned by:</span>${renderTouchableTechName(latest.by || 'Technician', 'Unassigning Technician', job.id, 'admin-snippet-tech-link')}${latest.date ? '<span class="opacity-75">(' + escapeHtml(latest.date) + ')</span>' : ''}</p></div>` : ''}
+                        </div>
+                        <span class="w-8 h-8 rounded-xl bg-white text-amber-700 flex items-center justify-center shrink-0 shadow-xs mt-0.5"><i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                    </div>`;
+                }).join('');
+                refreshIcons(listEl);
+                return;
+            }
+
+            if (isDel) {
+                const items = [...deletedJobsAll].sort((a, b) => getTimeMs(b) - getTimeMs(a));
+                if (items.length === 0) {
+                    listEl.innerHTML = '<div class="p-8 text-center rounded-2xl bg-[#F2F2F7]"><p class="text-sm font-bold text-slate-700">No deleted jobs found.</p></div>';
+                    refreshIcons(listEl);
+                    return;
+                }
+                listEl.innerHTML = items.map(job => {
+                    const postedDt = formatJobPostedDateTime(job);
+                    return `<div onclick="openAdminJobFullDetailModal('${escapeAttr(job.id)}')" role="button" tabindex="0" class="admin-remark-card p-3.5 rounded-2xl bg-[#F2F2F7] hover:bg-red-50/70 hover:ring-1 hover:ring-red-400/50 flex items-start justify-between gap-3 cursor-pointer transition border-l-4 border-red-500">
+                        <div class="min-w-0 flex-1 space-y-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-extrabold text-[#007AFF] tabular-nums">#${escapeHtml(job.id)}</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white">DELETED</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">${escapeHtml(job.jobType || 'Job')}</span>
+                            </div>
+                            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(job.title || 'Job')}</p>
+                            <p class="text-[11px] text-slate-500 flex items-center flex-wrap gap-1"><span>${escapeHtml(job.town || '-')}, ${escapeHtml(job.district || '-')} • Posted by:</span>${renderTouchableTechName(job.postedBy || 'Technician', 'Job Poster', job.id, 'text-slate-700')}${postedDt ? '<span>• ' + escapeHtml(postedDt) + '</span>' : ''}</p>
+                            <div class="admin-delete-snippet p-2 rounded-xl text-[11px] leading-snug space-y-0.5"><p><span class="font-bold">Deleted reason:</span> ${escapeHtml(job.deletedReason || 'Deleted by poster')}</p><p class="flex items-center flex-wrap gap-1"><span>Deleted by:</span>${renderTouchableTechName(job.deletedBy || job.postedBy || 'Technician', 'Deleting Technician', job.id, 'admin-snippet-tech-link')}${job.deletedDate ? '<span class="opacity-75">(' + escapeHtml(job.deletedDate) + ')</span>' : ''}</p></div>
+                        </div>
+                        <span class="w-8 h-8 rounded-xl bg-white text-red-600 flex items-center justify-center shrink-0 shadow-xs mt-0.5"><i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                    </div>`;
+                }).join('');
+                refreshIcons(listEl);
+            }
         }
 
         function getAllActiveTechniciansMerged() {
@@ -6170,6 +6580,7 @@
             const activeCountEl = document.getElementById('admin-active-count');
             if (pendingCountEl) pendingCountEl.innerText = pendingTechs.length;
             if (activeCountEl) activeCountEl.innerText = activeListMerged.length;
+            renderAdminRemarks();
 
             if (list) {
                 if (pendingTechs.length === 0) {
@@ -6425,9 +6836,25 @@
             if (!job) return;
             document.getElementById('admin-job-modal-id').textContent = `#${job.id}`;
             document.getElementById('admin-job-modal-status').textContent = job.status || 'PENDING';
+            const statusEl = document.getElementById('admin-job-modal-status');
+            if (statusEl) {
+                const st = job.status || 'PENDING';
+                statusEl.textContent = st;
+                statusEl.className = st === 'COMPLETED'
+                    ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                    : (st === 'DELETED' || st === 'CLOSED')
+                    ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white'
+                    : st === 'ASSIGNED'
+                    ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#007AFF]'
+                    : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
             const payEl = document.getElementById('admin-job-modal-payment');
-            payEl.textContent = job.commissionPaid ? 'Paid' : 'Unpaid';
-            payEl.className = job.commissionPaid ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700' : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-600';
+            if (payEl) {
+                const showPay = job.status === 'COMPLETED' || job.status === 'ASSIGNED';
+                payEl.classList.toggle('hidden', !showPay);
+                payEl.textContent = job.commissionPaid ? 'Paid' : 'Unpaid';
+                payEl.className = (showPay ? '' : 'hidden ') + (job.commissionPaid ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700' : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-600');
+            }
             document.getElementById('admin-job-modal-title').textContent = job.title || 'Job';
             document.getElementById('admin-job-modal-cust-name').textContent = job.custName || 'Customer';
             const custPhoneEl = document.getElementById('admin-job-modal-cust-phone');
@@ -6440,8 +6867,11 @@
             document.getElementById('admin-job-modal-schedule').textContent = job.schedule || '-';
             document.getElementById('admin-job-modal-assigned-date').textContent = job.assignedDate || '-';
             document.getElementById('admin-job-modal-completed-date').textContent = job.completedDate || '-';
-            document.getElementById('admin-job-modal-posted-by').textContent = job.postedBy || '-';
-            document.getElementById('admin-job-modal-done-by').textContent = job.completedBy || job.assignedTo || '-';
+            const adminModalPostedEl = document.getElementById('admin-job-modal-posted-by');
+            if (adminModalPostedEl) adminModalPostedEl.innerHTML = job.postedBy ? renderTouchableTechName(job.postedBy, 'Job Poster', job.id, 'text-slate-900') : '-';
+            const adminModalDoneEl = document.getElementById('admin-job-modal-done-by');
+            const adminModalDoneName = job.completedBy || job.assignedTo || '';
+            if (adminModalDoneEl) adminModalDoneEl.innerHTML = adminModalDoneName ? renderTouchableTechName(adminModalDoneName, 'Assigned / Completing Technician', job.id, 'text-[#007AFF]') : '-';
             document.getElementById('admin-job-modal-desc').textContent = job.desc || '-';
 
             const slipWrap = document.getElementById('admin-job-modal-slip-wrap');
@@ -6472,6 +6902,56 @@
                 photosWrap?.classList.add('hidden');
             }
 
+            const historyWrap = document.getElementById('admin-job-modal-history-wrap');
+            const historyList = document.getElementById('admin-job-modal-history-list');
+            if (historyWrap && historyList) {
+                const entries = [];
+                const postedDtFull = formatJobPostedDateTime(job);
+                entries.push(`<div class="admin-hist-item p-3 rounded-2xl bg-[#F2F2F7] text-xs space-y-0.5">
+                    <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider text-[#007AFF]">Posted</span><span class="text-[10px] font-semibold text-slate-400 tabular-nums">${escapeHtml(postedDtFull || '-')}</span></div>
+                    <p class="text-slate-800 font-semibold flex items-center flex-wrap gap-1"><span>Posted by</span>${renderTouchableTechName(job.postedBy || 'Technician', 'Job Poster', job.id, 'text-slate-900')}<span>(${escapeHtml(job.town || '-')}, ${escapeHtml(job.district || '-')})</span></p>
+                </div>`);
+                const unHist = getUnassignHistory(job);
+                if (unHist.length > 0) {
+                    const ordered = [...unHist].reverse();
+                    ordered.forEach((u, idx) => {
+                        const num = unHist.length - idx;
+                        entries.push(`<div class="admin-unassign-snippet p-3 rounded-2xl text-xs space-y-1">
+                            <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider">Unassigned #${num}${idx === 0 && unHist.length > 1 ? ' (Latest)' : ''}</span><span class="text-[10px] font-semibold opacity-80 tabular-nums">${escapeHtml(u.date || '-')}</span></div>
+                            <p class="font-semibold leading-snug whitespace-pre-wrap break-words">${escapeHtml(u.reason || '')}</p>
+                            <p class="text-[10px] flex items-center flex-wrap gap-1"><span>Unassigned by:</span>${renderTouchableTechName(u.by || 'Technician', 'Unassigning Technician', job.id, 'admin-snippet-tech-link')}</p>
+                        </div>`);
+                    });
+                }
+                if (job.scheduledDate || job.scheduledNote) {
+                    entries.push(`<div class="admin-hist-item p-3 rounded-2xl bg-indigo-50 text-xs space-y-0.5">
+                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Scheduled</span><span class="text-[10px] font-semibold text-indigo-500 tabular-nums">${escapeHtml(job.scheduledDate || '-')}</span></div>
+                        ${job.scheduledNote ? `<p class="text-slate-800 font-medium">${escapeHtml(job.scheduledNote)}</p>` : ''}
+                    </div>`);
+                }
+                if (job.status === 'CLOSED' || job.closedReason) {
+                    entries.push(`<div class="admin-delete-snippet p-3 rounded-2xl text-xs space-y-1">
+                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider">Closed (Cancelled)</span><span class="text-[10px] font-semibold opacity-80 tabular-nums">${escapeHtml(job.closedDate || '-')}</span></div>
+                        <p class="font-semibold leading-snug whitespace-pre-wrap break-words">${escapeHtml(job.closedReason || 'Customer cancelled the job.')}</p>
+                        <p class="text-[10px] flex items-center flex-wrap gap-1"><span>Closed by:</span>${renderTouchableTechName(job.closedBy || 'Technician', 'Closing Technician', job.id, 'admin-snippet-tech-link')}</p>
+                    </div>`);
+                }
+                if (job.status === 'DELETED' || job.deletedReason) {
+                    entries.push(`<div class="admin-delete-snippet p-3 rounded-2xl text-xs space-y-1">
+                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider">Deleted</span><span class="text-[10px] font-semibold opacity-80 tabular-nums">${escapeHtml(job.deletedDate || '-')}</span></div>
+                        <p class="font-semibold leading-snug whitespace-pre-wrap break-words">${escapeHtml(job.deletedReason || 'Deleted by poster.')}</p>
+                        <p class="text-[10px] flex items-center flex-wrap gap-1"><span>Deleted by:</span>${renderTouchableTechName(job.deletedBy || job.postedBy || 'Technician', 'Deleting Technician', job.id, 'admin-snippet-tech-link')}</p>
+                    </div>`);
+                }
+                if (job.status === 'COMPLETED') {
+                    entries.push(`<div class="admin-hist-item p-3 rounded-2xl bg-emerald-50 text-xs space-y-0.5">
+                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Completed • ${job.commissionPaid ? 'PAID' : 'UNPAID'}</span><span class="text-[10px] font-semibold text-emerald-600 tabular-nums">${escapeHtml(job.completedDate || '-')}</span></div>
+                        <p class="text-slate-800 font-semibold flex items-center flex-wrap gap-1"><span>Completed by</span>${renderTouchableTechName(job.completedBy || job.assignedTo || 'Technician', 'Completed By Technician', job.id, 'text-emerald-700')}<span>${job.commissionSlip ? '• Transfer slip attached' : '• No slip yet'}</span></p>
+                    </div>`);
+                }
+                historyList.innerHTML = entries.join('');
+                historyWrap.classList.remove('hidden');
+            }
             const modal = document.getElementById('admin-job-full-detail-modal');
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
@@ -6484,6 +6964,15 @@
             modal?.classList.remove('flex');
         }
 
+        function formatJobPostedDateTime(job) {
+            const raw = job?.createdAt || "";
+            if (!raw) return "";
+            const d = new Date(raw);
+            if (isNaN(d.getTime())) return "";
+            const datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            const timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            return `${datePart} • ${timePart}`;
+        }
         function getJobPostedDateKey(job) {
             const raw = job?.createdAt || "";
             if (!raw) return "";
