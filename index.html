@@ -1229,6 +1229,66 @@
             background: rgba(224, 242, 254, 0.95);
             box-shadow: 0 0 6px rgba(14, 165, 233, 0.25);
         }
+        /* Ambient New Year 2027 Falling Sparkles & Confetti (mirrors Christmas snowfall) */
+        #new-year-sparkle-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+        }
+        @keyframes newYearSparkleFall {
+            0% {
+                transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.9);
+                opacity: 0;
+            }
+            10% {
+                opacity: var(--sp-opacity, 0.85);
+            }
+            50% {
+                transform: translate3d(calc(var(--sp-drift, 28px) * 0.6), 52vh, 0) rotate(180deg) scale(1.05);
+            }
+            90% {
+                opacity: var(--sp-opacity, 0.8);
+            }
+            100% {
+                transform: translate3d(var(--sp-drift, 28px), 108vh, 0) rotate(360deg) scale(0.85);
+                opacity: 0;
+            }
+        }
+        @keyframes newYearTwinkle {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.35); }
+        }
+        .ny-confetti-piece {
+            position: absolute;
+            top: -10vh;
+            border-radius: 3px;
+            background: var(--sp-color, #FBBF24);
+            box-shadow: 0 0 8px var(--sp-glow, rgba(251, 191, 36, 0.45));
+            will-change: transform, opacity;
+            animation: newYearSparkleFall var(--sp-duration, 10s) linear var(--sp-delay, 0s) infinite;
+        }
+        .ny-sparkle-star {
+            position: absolute;
+            top: -10vh;
+            background: var(--sp-color, #FDE68A);
+            clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+            box-shadow: 0 0 10px var(--sp-glow, rgba(253, 224, 71, 0.6));
+            will-change: transform, opacity;
+            animation:
+                newYearSparkleFall var(--sp-duration, 11s) linear var(--sp-delay, 0s) infinite,
+                newYearTwinkle 2.6s ease-in-out infinite;
+        }
+        html:not(.dark-mode) .ny-confetti-piece {
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        }
+        html:not(.dark-mode) .ny-sparkle-star {
+            box-shadow: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #new-year-sparkle-layer { display: none !important; }
+        }
 
         /* =====================================================================
          * Safe UI/UX Polish & Accessibility (v2)
@@ -1404,6 +1464,8 @@
 <body class="min-h-screen flex flex-col pb-24 md:pb-0 selection:bg-blue-500 selection:text-white">
     <!-- Subtle Christmas Snowfall Overlay -->
     <div id="christmas-snow-layer" class="hidden" aria-hidden="true"></div>
+    <!-- New Year 2027 Ambient Falling Sparkles Overlay -->
+    <div id="new-year-sparkle-layer" class="hidden" aria-hidden="true"></div>
 
     <!-- Startup Splash Screen (Apple-inspired, ~4s) -->
     <div id="startup-splash" class="fixed inset-0 z-[999] flex items-center justify-center p-6 select-none">
@@ -3502,6 +3564,7 @@
         function applyThemeMode(mode) {
             const isDark = mode === 'dark';
             document.documentElement.classList.toggle('dark-mode', isDark);
+            if (typeof initNewYearSparkles === "function") initNewYearSparkles();
 
             const metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) {
@@ -3623,6 +3686,71 @@
         }
 
         let jobs = [];
+        const JOBS_CACHE_STORAGE_KEY = "SLSAT_JOBS_CACHE_V1";
+        const SEEN_JOB_IDS_STORAGE_KEY = "SLSAT_SEEN_JOB_IDS_V1";
+        let hasJobsSyncedOnce = false;
+        let isJobsHydratedFromCache = false;
+        let lastAutoSyncTimestamp = 0;
+
+        function stripHeavyMediaForCache(job) {
+            if (!job || typeof job !== 'object') return job;
+            const cleanSlip = (typeof job.commissionSlip === 'string' && job.commissionSlip.startsWith('data:'))
+                ? null
+                : (job.commissionSlip || null);
+            const cleanPhotos = Array.isArray(job.photos)
+                ? job.photos.filter(u => typeof u === 'string' && !u.startsWith('data:'))
+                : [];
+            return { ...job, commissionSlip: cleanSlip, photos: cleanPhotos };
+        }
+        function saveJobsToLocalCache(list) {
+            try {
+                if (!Array.isArray(list)) return;
+                const compact = list.slice(0, 250).map(stripHeavyMediaForCache);
+                localStorage.setItem(JOBS_CACHE_STORAGE_KEY, JSON.stringify({
+                    savedAt: Date.now(),
+                    jobs: compact
+                }));
+            } catch (err) {
+                console.warn("Jobs cache write skipped:", err);
+            }
+        }
+        function loadJobsFromLocalCache() {
+            try {
+                const raw = localStorage.getItem(JOBS_CACHE_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.jobs) && parsed.jobs.length > 0) {
+                    jobs = parsed.jobs;
+                    isJobsHydratedFromCache = true;
+                    return true;
+                }
+            } catch (err) {
+                console.warn("Jobs cache read skipped:", err);
+            }
+            return false;
+        }
+        function loadSeenJobIds() {
+            try {
+                const raw = localStorage.getItem(SEEN_JOB_IDS_STORAGE_KEY);
+                if (!raw) return null; // null = very first launch, seed silently without alert spam
+                const arr = JSON.parse(raw);
+                return Array.isArray(arr) ? new Set(arr) : null;
+            } catch (err) {
+                return null;
+            }
+        }
+        function saveSeenJobIds(idSet) {
+            try {
+                const arr = Array.from(idSet || []).slice(-500);
+                localStorage.setItem(SEEN_JOB_IDS_STORAGE_KEY, JSON.stringify(arr));
+            } catch (err) {}
+        }
+        function markJobIdAsSeen(jobId) {
+            if (!jobId) return;
+            const seen = loadSeenJobIds() || new Set();
+            seen.add(String(jobId));
+            saveSeenJobIds(seen);
+        }
         let pendingTechs = [];
         let selectedJobType = "Dialog TV";
         let selectedServiceNature = "New Installation";
@@ -5087,11 +5215,12 @@
             const myAssignedJobsList = baseFilteredJobs.filter(j => j.status === 'ASSIGNED' && (isAdmin || isCurrentUserName(j.assignedTo)));
             const myCompletedJobsList = baseFilteredJobs.filter(j => j.status === 'COMPLETED' && (isAdmin || isCurrentUserName(j.completedBy || j.assignedTo)));
 
-            document.getElementById('count-pending').textContent = baseFilteredJobs.filter(j => j.status === 'PENDING').length;
-            document.getElementById('count-assigned').textContent = myAssignedJobsList.length;
-            document.getElementById('count-completed').textContent = myCompletedJobsList.length;
+            const showInitialLoading = !hasJobsSyncedOnce && !isJobsHydratedFromCache && jobs.length === 0;
+            document.getElementById('count-pending').textContent = showInitialLoading ? '—' : baseFilteredJobs.filter(j => j.status === 'PENDING').length;
+            document.getElementById('count-assigned').textContent = showInitialLoading ? '—' : myAssignedJobsList.length;
+            document.getElementById('count-completed').textContent = showInitialLoading ? '—' : myCompletedJobsList.length;
             const myPostedCountEl = document.getElementById('count-my-posted');
-            if (myPostedCountEl) myPostedCountEl.textContent = baseFilteredJobs.filter(j => isCurrentUserName(j.postedBy)).length;
+            if (myPostedCountEl) myPostedCountEl.textContent = showInitialLoading ? '—' : baseFilteredJobs.filter(j => isCurrentUserName(j.postedBy)).length;
             syncAccountLevelUpState();
             if (activeBucket === 'MY_POSTED') { renderMyPostedJobs(); return; }
 
@@ -5106,7 +5235,11 @@
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="col-span-full apple-card p-10 text-center space-y-2"><p class="text-base font-bold text-slate-800">No matching jobs</p><p class="text-xs text-slate-500">Change filters or post a job.</p></div>`;
+                if (showInitialLoading) {
+                    container.innerHTML = `<div class="col-span-full apple-card p-10 text-center space-y-2.5"><div class="w-9 h-9 mx-auto rounded-2xl bg-blue-50 text-[#007AFF] flex items-center justify-center"><i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i></div><p class="text-base font-bold text-slate-800">Loading jobs...</p><p class="text-xs text-slate-500">Syncing live dispatches from server.</p></div>`;
+                } else {
+                    container.innerHTML = `<div class="col-span-full apple-card p-10 text-center space-y-2"><p class="text-base font-bold text-slate-800">No matching jobs</p><p class="text-xs text-slate-500">Change filters or post a job.</p></div>`;
+                }
                 refreshIcons();
                 return;
             }
@@ -5770,15 +5903,81 @@
             }
         }
 
+        async function compressImageFile(file, { maxDim = 1280, quality = 0.72 } = {}) {
+            if (!(file instanceof File) || file._slsatCompressed) return file;
+            const mime = String(file.type || "").toLowerCase();
+            const isImage = mime.startsWith("image/") && !mime.includes("svg") && !mime.includes("gif");
+            if (!isImage) return file; // Never touch PDFs, SVGs, or animated GIFs
+            try {
+                const img = await new Promise((resolve, reject) => {
+                    const el = new Image();
+                    const objUrl = URL.createObjectURL(file);
+                    el.onload = () => { URL.revokeObjectURL(objUrl); resolve(el); };
+                    el.onerror = (err) => { URL.revokeObjectURL(objUrl); reject(err); };
+                    el.src = objUrl;
+                });
+                const origW = img.naturalWidth || img.width;
+                const origH = img.naturalHeight || img.height;
+                if (!origW || !origH) return file;
+
+                let targetW = origW;
+                let targetH = origH;
+                if (origW > maxDim || origH > maxDim) {
+                    if (origW >= origH) {
+                        targetW = maxDim;
+                        targetH = Math.max(1, Math.round((origH * maxDim) / origW));
+                    } else {
+                        targetH = maxDim;
+                        targetW = Math.max(1, Math.round((origW * maxDim) / origH));
+                    }
+                }
+
+                const canvas = document.createElement("canvas");
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return file;
+                // White backdrop so transparent PNG screenshots convert cleanly to JPEG without black boxes
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.drawImage(img, 0, 0, targetW, targetH);
+
+                const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+                if (!blob) return file;
+
+                // Skip compression if the original file was already smaller (and not oversized in dimensions)
+                if (blob.size >= file.size && origW <= maxDim && origH <= maxDim) {
+                    return file;
+                }
+
+                const baseName = (file.name || "photo").replace(/\.[^.]+$/, "");
+                const compressedFile = new File([blob], baseName + ".jpg", {
+                    type: "image/jpeg",
+                    lastModified: Date.now()
+                });
+                compressedFile._slsatCompressed = true;
+                console.info(`Image compressed: ${(file.size / 1024).toFixed(0)} KB -> ${(compressedFile.size / 1024).toFixed(0)} KB (${targetW}x${targetH})`);
+                return compressedFile;
+            } catch (err) {
+                console.warn("Image compression skipped, using original:", err);
+                return file;
+            }
+        }
         async function uploadSlipToStorageIfAvailable(fileOrDataUrl, jobId, suffix = "slip") {
             if (!fileOrDataUrl) return "";
             if (typeof fileOrDataUrl === "string") return fileOrDataUrl;
 
+            if (fileOrDataUrl instanceof File) {
+                const isPhoto = String(suffix || "").toLowerCase().startsWith("photo");
+                fileOrDataUrl = await compressImageFile(fileOrDataUrl, isPhoto ? { maxDim: 1280, quality: 0.72 } : { maxDim: 1600, quality: 0.80 });
+            }
             if (supabaseClient?.storage && fileOrDataUrl instanceof File) {
                 try {
-                    const ext = (fileOrDataUrl.name.split('.').pop() || 'png').toLowerCase();
+                    const ext = (fileOrDataUrl.name.split('.').pop() || 'jpg').toLowerCase();
                     const filePath = `${jobId}-${suffix}-${Date.now()}.${ext}`;
-                    const { error } = await supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).upload(filePath, fileOrDataUrl, { upsert: true });
+                    const uploadOpts = { upsert: true };
+                    if (fileOrDataUrl.type) uploadOpts.contentType = fileOrDataUrl.type;
+                    const { error } = await supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).upload(filePath, fileOrDataUrl, uploadOpts);
                     if (!error) {
                         const { data: pub } = supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).getPublicUrl(filePath);
                         if (pub?.publicUrl) return pub.publicUrl;
@@ -5804,8 +6003,9 @@
             const file = event?.target?.files?.[0];
             if (!file) return;
             try {
-                pendingSlipFile = file;
-                pendingSlipDataUrl = await readFileAsDataUrl(file);
+                const compressedSlip = await compressImageFile(file, { maxDim: 1600, quality: 0.80 });
+                pendingSlipFile = compressedSlip;
+                pendingSlipDataUrl = await readFileAsDataUrl(compressedSlip);
                 renderSlipPreviewSlot({
                     wrapId: 'payout-slip-preview-wrap',
                     imgBoxId: 'payout-slip-image-box',
@@ -5837,8 +6037,9 @@
             const file = event?.target?.files?.[0];
             if (!file) return;
             try {
-                detailModalSlipFile = file;
-                detailModalSlipDataUrl = await readFileAsDataUrl(file);
+                const compressedSlip = await compressImageFile(file, { maxDim: 1600, quality: 0.80 });
+                detailModalSlipFile = compressedSlip;
+                detailModalSlipDataUrl = await readFileAsDataUrl(compressedSlip);
                 renderSlipPreviewSlot({
                     wrapId: 'modal-detail-slip-preview-wrap',
                     imgBoxId: 'modal-detail-slip-image-box',
@@ -6109,6 +6310,7 @@
                     const uploaded = await uploadSlipToStorageIfAvailable(file, job.id, `photo-${Math.random().toString(36).slice(2, 6)}`);
                     if (uploaded) job.photos.push(uploaded);
                 }
+                if (typeof saveJobsToLocalCache === 'function') saveJobsToLocalCache(jobs);
                 if (supabaseClient) {
                     const { error } = await supabaseClient.from("jobs").update({ photos: job.photos }).eq("id", job.id);
                     if (error) {
@@ -6229,13 +6431,42 @@
         async function syncJobsWithSupabase() {
             if (!supabaseClient) return;
             try {
+                lastAutoSyncTimestamp = Date.now();
                 const { data, error } = await supabaseClient.from("jobs").select("*").order("created_at", { ascending: false });
                 if (error) { console.warn("Supabase fetch error:", error.message); return; }
+                const seenBefore = loadSeenJobIds();
+                let nextJobs = [];
                 if (Array.isArray(data) && data.length > 0) {
                     const orderedRows = [...data].reverse();
-                    jobs = orderedRows.map((row, index) => fromDbJob(row, index + 1)).reverse();
-                } else { jobs = []; }
-                renderJobs(); renderMyPostedJobs();
+                    nextJobs = orderedRows.map((row, index) => fromDbJob(row, index + 1)).reverse();
+                }
+                // Detect brand-new PENDING jobs that arrived while the app was closed or offline
+                if (seenBefore !== null && isAuthenticatedSession && !isAccountPendingApproval()) {
+                    const newPendingJobs = nextJobs.filter(j =>
+                        j && j.id && !seenBefore.has(String(j.id)) &&
+                        j.status === 'PENDING' &&
+                        !isCurrentUserName(j.postedBy)
+                    );
+                    if (newPendingJobs.length === 1) {
+                        const incoming = newPendingJobs[0];
+                        showCommissionNotification('New Job Posted', `#${incoming.id} • ${incoming.title}`, `${incoming.town}, ${incoming.district} • Posted by ${incoming.postedBy}`, 'View Job', () => { dismissCommissionAlert(); switchView('tech'); selectJobBucket('PENDING'); });
+                        pushNotificationEvent({ type: "NEW_JOB", tag: "New Job Posted", title: `New Job Available: ${incoming.title}`, message: `${incoming.postedBy} posted Job #${incoming.id} in ${incoming.town}, ${incoming.district}.`, jobId: incoming.id, actor: incoming.postedBy, recipients: ["ALL_EXCEPT_POSTER"] });
+                    } else if (newPendingJobs.length > 1) {
+                        const newest = newPendingJobs[0];
+                        showCommissionNotification(`${newPendingJobs.length} New Jobs Available`, `Latest: #${newest.id} • ${newest.title}`, `${newest.town}, ${newest.district} and ${newPendingJobs.length - 1} more open job(s).`, 'View Jobs', () => { dismissCommissionAlert(); switchView('tech'); selectJobBucket('PENDING'); });
+                        pushNotificationEvent({ type: "NEW_JOB", tag: "New Jobs Posted", title: `${newPendingJobs.length} New Jobs Waiting`, message: `Latest: #${newest.id} (${newest.title}) in ${newest.town}, ${newest.district} + ${newPendingJobs.length - 1} more.`, jobId: newest.id, actor: newest.postedBy, recipients: ["ALL_EXCEPT_POSTER"] });
+                    }
+                }
+                const updatedSeen = new Set(seenBefore ? Array.from(seenBefore) : []);
+                nextJobs.forEach(j => { if (j && j.id) updatedSeen.add(String(j.id)); });
+                saveSeenJobIds(updatedSeen);
+
+                jobs = nextJobs;
+                hasJobsSyncedOnce = true;
+                saveJobsToLocalCache(jobs);
+                renderJobs();
+                renderMyPostedJobs();
+                const adminViewEl = document.getElementById('view-admin'); if (typeof renderAdmin === 'function' && adminViewEl && !adminViewEl.classList.contains('hidden')) renderAdmin();
             } catch (err) { console.warn("Supabase sync exception:", err); }
         }
 
@@ -6253,6 +6484,8 @@
                             if (idx > -1) jobs[idx] = incoming;
                             else {
                                 jobs.unshift(incoming);
+                                markJobIdAsSeen(incoming.id);
+                                saveJobsToLocalCache(jobs);
                                 if (!isCurrentUserName(incoming.postedBy)) {
                                     showCommissionNotification('New Job Posted', `#${incoming.id} • ${incoming.title}`, `${incoming.town}, ${incoming.district} • Posted by ${incoming.postedBy}`, 'View Job', () => { dismissCommissionAlert(); switchView('tech'); selectJobBucket('PENDING'); });
                                     pushNotificationEvent({ type: "NEW_JOB", tag: "New Job Posted", title: `New Job Available: ${incoming.title}`, message: `${incoming.postedBy} posted Job #${incoming.id} in ${incoming.town}, ${incoming.district}.`, jobId: incoming.id, actor: incoming.postedBy, recipients: ["ALL_EXCEPT_POSTER"] });
@@ -7727,7 +7960,72 @@
 
         initStartupSplash();
         initChristmasSnowfall();
+        function initNewYearSparkles() {
+            const layer = document.getElementById('new-year-sparkle-layer');
+            if (!layer) return;
+            const now = new Date();
+            const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+            // Active Jan 1st through Jan 7th, 2027 (matches New Year 2027 banner window)
+            const isNewYearWindow = y === 2027 && m === 0 && d >= 1 && d <= 7;
+            if (!isNewYearWindow) {
+                layer.classList.add('hidden');
+                layer.innerHTML = '';
+                return;
+            }
+            const isDark = document.documentElement.classList.contains('dark-mode');
+            const darkPalette = [
+                { color: '#FDE68A', glow: 'rgba(253, 230, 138, 0.55)' },
+                { color: '#FBBF24', glow: 'rgba(251, 191, 36, 0.5)' },
+                { color: '#FFFFFF', glow: 'rgba(255, 255, 255, 0.55)' },
+                { color: '#93C5FD', glow: 'rgba(147, 197, 253, 0.45)' },
+                { color: '#FCA5A5', glow: 'rgba(252, 165, 165, 0.4)' }
+            ];
+            const lightPalette = [
+                { color: '#D97706', glow: 'rgba(217, 119, 6, 0.25)' },
+                { color: '#F59E0B', glow: 'rgba(245, 158, 11, 0.25)' },
+                { color: '#2563EB', glow: 'rgba(37, 99, 235, 0.2)' },
+                { color: '#E11D48', glow: 'rgba(225, 29, 72, 0.2)' },
+                { color: '#059669', glow: 'rgba(5, 150, 105, 0.2)' }
+            ];
+            const palette = isDark ? darkPalette : lightPalette;
+            layer.innerHTML = '';
+            layer.classList.remove('hidden');
+            const isMobile = window.innerWidth < 768;
+            const count = isMobile ? 22 : 36;
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const isStar = i % 3 === 0;
+                const el = document.createElement('span');
+                el.className = isStar ? 'ny-sparkle-star' : 'ny-confetti-piece';
+                const pick = palette[i % palette.length];
+                const left = (Math.random() * 100).toFixed(2);
+                const duration = (Math.random() * 6 + 9).toFixed(2);
+                const delay = (-Math.random() * 14).toFixed(2);
+                const drift = Math.round((Math.random() * 80) - 40) + 'px';
+                const opacity = (isDark ? (Math.random() * 0.35 + 0.5) : (Math.random() * 0.25 + 0.42)).toFixed(2);
+                if (isStar) {
+                    const size = (Math.random() * 6 + 7).toFixed(1);
+                    el.style.width = size + 'px';
+                    el.style.height = size + 'px';
+                } else {
+                    const w = (Math.random() * 3.5 + 3.5).toFixed(1);
+                    const h = (Math.random() * 5 + 6).toFixed(1);
+                    el.style.width = w + 'px';
+                    el.style.height = h + 'px';
+                }
+                el.style.left = left + '%';
+                el.style.setProperty('--sp-color', pick.color);
+                el.style.setProperty('--sp-glow', pick.glow);
+                el.style.setProperty('--sp-duration', duration + 's');
+                el.style.setProperty('--sp-delay', delay + 's');
+                el.style.setProperty('--sp-drift', drift);
+                el.style.setProperty('--sp-opacity', opacity);
+                frag.appendChild(el);
+            }
+            layer.appendChild(frag);
+        }
         initThemeMode();
+        initNewYearSparkles();
         populateSriLankaDistricts();
         const initialCachedUser = loadPersistedSession();
         if (initialCachedUser) {
@@ -7746,7 +8044,22 @@
         switchView(!isAuthenticatedSession ? 'auth' : (isAccountPendingApproval() ? 'pending-approval' : (isAdminUser() ? 'admin' : 'tech')));
         refreshIcons();
         restoreSupabaseAuthSession();
+        if (loadJobsFromLocalCache()) {
+            renderJobs();
+            renderMyPostedJobs();
+        }
         syncJobsWithSupabase();
+        // Auto-sync missed jobs when returning to the app on phone or regaining network
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && Date.now() - lastAutoSyncTimestamp > 8000) {
+                syncJobsWithSupabase();
+            }
+        });
+        window.addEventListener('online', () => {
+            if (Date.now() - lastAutoSyncTimestamp > 5000) {
+                syncJobsWithSupabase();
+            }
+        });
         syncProfilesWithSupabase();
         subscribeToSupabaseRealtime();
         registerServiceWorker();
